@@ -1,0 +1,7 @@
+build 19.4s | client JS 14557 KB raw, 2728 KB br | public 20 MB | server 19 MB
+heap heap after GC: started 22.7 MB, after 20 renders 52.2 MB, after 3000 more 58.7 MB
+en /                             wire 616.4 KB js 2322.6 KB (68) catalog 1 (7.9 KB) hydrated 766 ms script 29 ms heap 17253.9 KB 
+en /acme/website/issues/1        wire 619.5 KB js 2322.6 KB (61) catalog 1 (7.9 KB) hydrated 1513 ms script 35 ms heap 20971.7 KB 
+de /                             wire 616.4 KB js 2322.6 KB (68) catalog 1 (15.1 KB) hydrated 774 ms script 29 ms heap 17497.5 KB 
+de /acme/website/issues/1        wire 619.5 KB js 2322.6 KB (61) catalog 1 (15.1 KB) hydrated 1507 ms script 34 ms heap 20997.1 KB 
+cpu en /acme/website/issues: 34.90 ms | de /acme/website/issues: 34.30 ms

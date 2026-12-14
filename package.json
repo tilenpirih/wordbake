@@ -1,0 +1,68 @@
+{
+  "name": "wordbake",
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.6.0",
+  "description": "Translations baked into your Nuxt app when it's built: a page loads its own language's words and nothing else.",
+  "author": "Tilen Pirih",
+  "license": "MIT",
+  "homepage": "https://github.com/tilenpirih/wordbake#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tilenpirih/wordbake.git"
+  },
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "i18n",
+    "translation",
+    "localization",
+    "vite"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "main": "./dist/module.mjs",
+  "bin": {
+    "wordbake": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "stub": "nuxt-module-build build --stub",
+    "dev": "pnpm stub && nuxi dev demo",
+    "dev:build": "pnpm stub && nuxi build demo",
+    "dev:preview": "node demo/.output/server/index.mjs",
+    "build": "nuxt-module-build build",
+    "prepack": "nuxt-module-build build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test test/unit/*.test.ts",
+    "test:e2e": "node --test test/e2e/*.test.ts",
+    "typecheck": "pnpm stub && tsc --noEmit && nuxi typecheck demo",
+    "bench": "pnpm stub && node bench/run.mjs"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.7.1",
+    "magic-string": "^1.4.5"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "nuxt": "^4.7.1",
+    "playwright-core": "1.66.0",
+    "typescript": "~6.0.3",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
+  }
+}
