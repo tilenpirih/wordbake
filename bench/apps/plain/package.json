@@ -1,0 +1,9 @@
+{
+  "name": "bench-plain",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47"
+  }
+}

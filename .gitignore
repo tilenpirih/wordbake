@@ -1,0 +1,19 @@
+node_modules
+dist
+.nuxt
+.nuxt-*
+.output
+.output-*
+.data
+.cache
+*.log
+.DS_Store
+.idea
+.env
+.env.*
+# What the benchmark builds and generates (bench/README.md)
+bench/apps/*/.nuxt
+bench/apps/*/.output
+bench/base/generated
+bench/.work
+*.tgz

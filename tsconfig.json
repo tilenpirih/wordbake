@@ -1,0 +1,16 @@
+// The build-time code (src/*.ts: the module, the transform, the CLI) and its tests, which run in plain Node. The
+// runtime (src/runtime) is checked as an app sees it, through the demo: pnpm typecheck runs both.
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/*.ts", "test/**/*.ts", "*.ts"]
+}

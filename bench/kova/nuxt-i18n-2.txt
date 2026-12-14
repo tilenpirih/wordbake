@@ -1,0 +1,7 @@
+build s | client JS 13475 KB raw, 2566 KB br | public 19 MB | server 16 MB
+heap heap after GC: started 21.4 MB, after 20 renders 46.4 MB, after 3000 more 52.3 MB
+en /                             wire 573.7 KB js 2002.3 KB (68) catalog 1 (7.9 KB) hydrated 758 ms script 29 ms heap 14966.0 KB 
+en /acme/website/issues/1        wire 575.6 KB js 2002.3 KB (61) catalog 1 (7.9 KB) hydrated 1489 ms script 33 ms heap 20885.6 KB 
+sl /                             wire 573.7 KB js 2002.3 KB (68) catalog 1 (15.3 KB) hydrated 841 ms script 28 ms heap 15190.4 KB ERR Hydration completed but contains mismatches.
+sl /acme/website/issues/1        wire 575.6 KB js 2002.3 KB (61) catalog 1 (15.3 KB) hydrated 1567 ms script 32 ms heap 20970.7 KB ERR Hydration completed but contains mismatches.
+cpu en /acme/website/issues: 32.94 ms | sl /acme/website/issues: 32.67 ms

@@ -1,0 +1,201 @@
+{
+  "label": "main",
+  "pages": {
+    "en /": {
+      "jsWire": 587502,
+      "js": 2050350,
+      "jsCount": 68,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 761.1000000014901,
+      "script": 29.863,
+      "heap": 15375584,
+      "errors": []
+    },
+    "en /explore": {
+      "jsWire": 250792,
+      "js": 781714,
+      "jsCount": 27,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 755.6999999992549,
+      "script": 21.080000000000002,
+      "heap": 10638072,
+      "errors": []
+    },
+    "en /acme/website": {
+      "jsWire": 612716,
+      "js": 2169875,
+      "jsCount": 66,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 1351.800000000745,
+      "script": 35.971000000000004,
+      "heap": 18907708,
+      "errors": []
+    },
+    "en /acme/website/issues": {
+      "jsWire": 535572,
+      "js": 1853737,
+      "jsCount": 59,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 1077.2000000029802,
+      "script": 32.361000000000004,
+      "heap": 19665336,
+      "errors": []
+    },
+    "en /acme/website/issues/1": {
+      "jsWire": 589402,
+      "js": 2050350,
+      "jsCount": 61,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 1488.699999999255,
+      "script": 31.739000000000004,
+      "heap": 21351252,
+      "errors": []
+    },
+    "en /acme/website/commits/main": {
+      "jsWire": 528820,
+      "js": 1836658,
+      "jsCount": 56,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 1057.300000000745,
+      "script": 24.785,
+      "heap": 14222904,
+      "errors": []
+    },
+    "en /settings": {
+      "jsWire": 329422,
+      "js": 972866,
+      "jsCount": 41,
+      "catalog": 1,
+      "catalogWire": 8129,
+      "hydrated": 1048.199999999255,
+      "script": 23.137999999999998,
+      "heap": 13522168,
+      "errors": []
+    },
+    "sl /": {
+      "jsWire": 587502,
+      "js": 2050350,
+      "jsCount": 68,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 843.6999999992549,
+      "script": 29.242,
+      "heap": 15591744,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /explore": {
+      "jsWire": 250792,
+      "js": 781714,
+      "jsCount": 27,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 847.0999999977648,
+      "script": 22.118,
+      "heap": 10719656,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /acme/website": {
+      "jsWire": 612716,
+      "js": 2169875,
+      "jsCount": 66,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 1430.6000000014901,
+      "script": 33.819,
+      "heap": 19058780,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /acme/website/issues": {
+      "jsWire": 535572,
+      "js": 1853737,
+      "jsCount": 59,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 1179.0999999977648,
+      "script": 31.34,
+      "heap": 19131816,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /acme/website/issues/1": {
+      "jsWire": 589402,
+      "js": 2050350,
+      "jsCount": 61,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 1565.699999999255,
+      "script": 31.889,
+      "heap": 21514564,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /acme/website/commits/main": {
+      "jsWire": 528820,
+      "js": 1836658,
+      "jsCount": 56,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 1157.2999999970198,
+      "script": 25.838,
+      "heap": 15132904,
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    "sl /settings": {
+      "jsWire": 329422,
+      "js": 972866,
+      "jsCount": 41,
+      "catalog": 1,
+      "catalogWire": 15678,
+      "hydrated": 1126.300000000745,
+      "script": 22.146,
+      "heap": 12821584,
+      "errors": []
+    }
+  },
+  "nav": {
+    "en": {
+      "js": 23087,
+      "jsWire": 9851,
+      "jsCount": 5
+    },
+    "sl": {
+      "js": 23087,
+      "jsWire": 9851,
+      "jsCount": 5
+    }
+  },
+  "ssr": {
+    "en /acme/website/issues": {
+      "perSecond": 44.4,
+      "ms": 22.9
+    },
+    "sl /acme/website/issues": {
+      "perSecond": 45.4,
+      "ms": 23.5
+    },
+    "en /acme/website": {
+      "perSecond": 67.8,
+      "ms": 15
+    },
+    "sl /acme/website": {
+      "perSecond": 67.2,
+      "ms": 15.1
+    }
+  }
+}

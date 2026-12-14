@@ -1,0 +1,189 @@
+{
+  "label": "lean",
+  "pages": {
+    "en /": {
+      "jsWire": 553039,
+      "js": 1897448,
+      "jsCount": 67,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 582.7000000029802,
+      "script": 27.299,
+      "heap": 14162652,
+      "errors": []
+    },
+    "en /explore": {
+      "jsWire": 224576,
+      "js": 685091,
+      "jsCount": 26,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 576,
+      "script": 18.828,
+      "heap": 9647756,
+      "errors": []
+    },
+    "en /acme/website": {
+      "jsWire": 581604,
+      "js": 2043799,
+      "jsCount": 65,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 1200.7000000029802,
+      "script": 33.074,
+      "heap": 16796544,
+      "errors": []
+    },
+    "en /acme/website/issues": {
+      "jsWire": 504868,
+      "js": 1731148,
+      "jsCount": 58,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 927,
+      "script": 29.114,
+      "heap": 15353656,
+      "errors": []
+    },
+    "en /acme/website/issues/1": {
+      "jsWire": 554584,
+      "js": 1897448,
+      "jsCount": 60,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 1342,
+      "script": 31.525,
+      "heap": 19838144,
+      "errors": []
+    },
+    "en /acme/website/commits/main": {
+      "jsWire": 498811,
+      "js": 1716167,
+      "jsCount": 55,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 920.8999999985099,
+      "script": 23.378,
+      "heap": 13232420,
+      "errors": []
+    },
+    "en /settings": {
+      "jsWire": 299660,
+      "js": 850190,
+      "jsCount": 40,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 908.1000000014901,
+      "script": 20.111,
+      "heap": 12036804,
+      "errors": []
+    },
+    "sl /": {
+      "jsWire": 556645,
+      "js": 1905995,
+      "jsCount": 67,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 632.1999999992549,
+      "script": 26.46,
+      "heap": 14269696,
+      "errors": []
+    },
+    "sl /explore": {
+      "jsWire": 226627,
+      "js": 690932,
+      "jsCount": 26,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 638.6999999992549,
+      "script": 19.195,
+      "heap": 9795920,
+      "errors": []
+    },
+    "sl /acme/website": {
+      "jsWire": 584759,
+      "js": 2050987,
+      "jsCount": 65,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 1267.0999999977648,
+      "script": 32.309999999999995,
+      "heap": 17106792,
+      "errors": []
+    },
+    "sl /acme/website/issues": {
+      "jsWire": 507809,
+      "js": 1738040,
+      "jsCount": 58,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 996.3999999985099,
+      "script": 28.835,
+      "heap": 17975480,
+      "errors": []
+    },
+    "sl /acme/website/issues/1": {
+      "jsWire": 558273,
+      "js": 1905995,
+      "jsCount": 60,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 1405.0999999977648,
+      "script": 31.736,
+      "heap": 19908004,
+      "errors": []
+    },
+    "sl /acme/website/commits/main": {
+      "jsWire": 501718,
+      "js": 1723080,
+      "jsCount": 55,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 975,
+      "script": 23.349,
+      "heap": 13874516,
+      "errors": []
+    },
+    "sl /settings": {
+      "jsWire": 302287,
+      "js": 856391,
+      "jsCount": 40,
+      "catalog": 0,
+      "catalogWire": 0,
+      "hydrated": 980.6999999992549,
+      "script": 19.918000000000003,
+      "heap": 12415200,
+      "errors": []
+    }
+  },
+  "nav": {
+    "en": {
+      "js": 19601,
+      "jsWire": 9138,
+      "jsCount": 5
+    },
+    "sl": {
+      "js": 19631,
+      "jsWire": 9253,
+      "jsCount": 5
+    }
+  },
+  "ssr": {
+    "en /acme/website/issues": {
+      "perSecond": 41.6,
+      "ms": 22.8
+    },
+    "sl /acme/website/issues": {
+      "perSecond": 43.2,
+      "ms": 27.8
+    },
+    "en /acme/website": {
+      "perSecond": 65.4,
+      "ms": 15.3
+    },
+    "sl /acme/website": {
+      "perSecond": 64.6,
+      "ms": 15.6
+    }
+  }
+}
