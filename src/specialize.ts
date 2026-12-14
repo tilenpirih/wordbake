@@ -9,7 +9,7 @@ import { PLACEHOLDER } from './transform.ts'
 // The server points a page at its language's copy (runtime/server/plugin.ts). A chunk's name is hashed over its ids,
 // and an id over its text in every language, so a changed translation is a new file name in every copy.
 //
-// Data for one language (the bundle's language, Vuetify's labels) goes in as JSON.parse("__WB_J_<name>__"), opaque to
+// Data for one language (the bundle's language) goes in as JSON.parse("__WB_J_<name>__"), opaque to
 // the minifier, which would otherwise fold a placeholder it can see through.
 
 const DATA = /(["'`])__WB_J_(\w+?)__\1/g

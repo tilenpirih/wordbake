@@ -1,7 +1,9 @@
 node_modules
 dist
 .nuxt
+.nuxt-*
 .output
+.output-*
 .data
 .cache
 *.log

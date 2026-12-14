@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
-import { resolveOptions } from '../../src/options.ts'
-import { formatCall } from '../../src/runtime/format.ts'
-import { detectLocale } from '../../src/runtime/server/detect.ts'
+import { flatten, nest, resolveOptions } from '../../src/options.ts'
+import { detectLocale, localeFromPath, pathIn, redirectTarget } from '../../src/runtime/detect.ts'
+import { formatCall, link } from '../../src/runtime/format.ts'
 import { specialize } from '../../src/specialize.ts'
 import { transform } from '../../src/transform.ts'
 
@@ -32,7 +32,7 @@ const a = t('Close')
   assert.deepEqual(out.missing, ['It\'s {n}'])
   assert.ok(!out.code.includes('<i18n lang'), 'the block is gone')
   assert.ok(out.code.includes(`// t('in a comment')`), 'comments are left alone')
-  assert.match(out.code, /<script setup lang="ts">\nimport \{ __t, __tr \} from '#wordbake\/runtime'\n/)
+  assert.match(out.code, /<script setup lang="ts">\nimport \{ __t, __te, __tm, __tr \} from '#wordbake\/runtime'\n/)
   assert.match(out.code, /:keypath="__tr\('__WB_[0-9a-f]{10}__'\)"/)
   assert.match(out.code, /__t\('__WB_[0-9a-f]{10}__', \{ n: 1 \}\)/)
   assert.ok(!/(?<![\w$])(?:t|tg)\('(?!in a comment)/.test(out.code), 'no t() left')
@@ -40,7 +40,7 @@ const a = t('Close')
 
 it('registers the messages on the server and in dev; a plain .ts file gets the imports at its top', () => {
   const ts = transform(`export const x = () => $t('Close')\n`, '/x/a.ts', catalogs, true)!
-  assert.match(ts.code, /^import \{ __t, __tr \} from '#wordbake\/runtime'\nimport 'virtual:wordbake\/[0-9a-f]{10}-[0-9a-f]{10}'\n/)
+  assert.match(ts.code, /^import \{ __t, __te, __tm, __tr \} from '#wordbake\/runtime'\nimport 'virtual:wordbake\/[0-9a-f]{10}-[0-9a-f]{10}'\n/)
   assert.equal(transform('const t = 1\n', '/x/b.ts', catalogs, true), null)
   // A template-only component gets a <script setup> for the import.
   assert.match(transform(`<template>{{ t('Hi') }}</template>\n`, '/x/C.vue', catalogs, true)!.code, /^<script setup>\nimport/)
@@ -80,20 +80,112 @@ it('formats as vue-i18n does: {name}, {\'@\'}, plural forms with {count} by the 
   assert.equal(formatCall('{missing}', {}, undefined, 'en'), '{missing}')
 })
 
-it('picks a request\'s language: the cookie, then the browser\'s languages, then the default', () => {
-  const languages = { locales: [{ code: 'en', language: 'en' }, { code: 'sl', language: 'sl-SI' }, { code: 'pt-br', language: 'pt-BR' }], defaultLocale: 'en', cookie: 'locale' }
-  const pick = (h: Record<string, string>) => detectLocale(new Headers(h), languages)
-  assert.equal(pick({ cookie: 'a=1; locale=sl' }), 'sl')
-  assert.equal(pick({ 'cookie': 'locale=xx', 'accept-language': 'de-AT,de;q=0.9,sl;q=0.8' }), 'sl')
-  assert.equal(pick({ 'accept-language': 'pt-BR' }), 'pt-br')
-  assert.equal(pick({ 'accept-language': 'en;q=0.1, sl-SI;q=0.9' }), 'sl')
-  assert.equal(pick({ 'accept-language': 'fr, *' }), 'en')
-  assert.equal(pick({}), 'en')
+it('resolves the options: codes or objects, names and directions from Intl, the first one the default', () => {
+  const o = resolveOptions({ locales: ['en', { code: 'sl', language: 'sl-SI' }, 'de', 'ar'] })
+  assert.deepEqual(o.locales, [
+    { code: 'en', name: 'English', language: 'en', dir: 'ltr' },
+    { code: 'sl', name: 'Slovenščina', language: 'sl-SI', dir: 'ltr' },
+    { code: 'de', name: 'Deutsch', language: 'de', dir: 'ltr' },
+    { code: 'ar', name: 'العربية', language: 'ar', dir: 'rtl' },
+  ])
+  assert.equal(o.defaultLocale, 'en')
+  assert.equal(o.strategy, 'prefix_except_default')
+  assert.equal(o.detect.cookieKey, 'i18n_redirected')
+  assert.throws(() => resolveOptions({ locales: ['en'], defaultLocale: 'sl' }), /isn't one of the locales/)
 })
 
-it('resolves the options: codes or objects, names in their own language, the first one the default', () => {
-  const o = resolveOptions({ locales: ['en', { code: 'sl', language: 'sl-SI' }, 'de'] })
-  assert.deepEqual(o.locales, [{ code: 'en', name: 'English', language: 'en' }, { code: 'sl', name: 'Slovenščina', language: 'sl-SI' }, { code: 'de', name: 'Deutsch', language: 'de' }])
-  assert.equal(o.defaultLocale, 'en')
-  assert.throws(() => resolveOptions({ locales: ['en'], defaultLocale: 'sl' }), /isn't one of the locales/)
+it('falls back as vue-i18n does: the language, its base language, the fallbacks given, then the default', () => {
+  const o = resolveOptions({ locales: ['en', 'pt', 'pt-br', 'de', 'de-ch', 'fr'], fallbackLocale: { 'de-ch': ['fr'] } })
+  assert.deepEqual(o.fallbacks, { 'en': [], 'pt': ['en'], 'pt-br': ['pt', 'en'], 'de': ['en'], 'de-ch': ['de', 'fr', 'en'], 'fr': ['en'] })
+  const catalogs = {
+    codes: ['en', 'pt', 'pt-br'],
+    defaultLocale: 'en',
+    fallbacks: { 'en': [], 'pt': ['en'], 'pt-br': ['pt', 'en'] },
+    shared: { 'en': { Hi: 'Hi' }, 'pt': { Hi: 'Olá' }, 'pt-br': { Hi: 'TODO_TRANSLATION: Hi' } },
+  }
+  assert.deepEqual(Object.values(transform(`t('Hi')`, '/x/a.ts', catalogs, false)!.messages), [['Hi', 'Olá', 'Olá']])
+})
+
+it('writes linked messages in (@:key, @.upper:key), in each language', () => {
+  const lookup = (k: string) => ({ 'brand': 'Wordbake', 'nav.home': 'Home of @:brand', 'loop': '@:loop' } as Record<string, string>)[k]
+  assert.equal(link('@:nav.home. @.upper:brand, @:{\'brand\'}', lookup), 'Home of Wordbake. WORDBAKE, Wordbake')
+  assert.equal(link('mail hello{\'@\'}x.com or @:nothing', lookup), 'mail hello{\'@\'}x.com or @:nothing')
+  assert.ok(link('@:loop', lookup).includes('@:loop'), 'a loop stops')
+  const catalogs = { codes: ['en', 'sl'], defaultLocale: 'en', shared: { en: { brand: 'Wordbake', title: '@:brand demo' }, sl: { brand: 'Wordbake', title: 'Predstavitev @:brand' } } }
+  assert.deepEqual(Object.values(transform(`t('title')`, '/x/a.ts', catalogs, false)!.messages), [['Wordbake demo', 'Predstavitev Wordbake']])
+})
+
+it('builds te() into whether each language has the key, and tm() into the messages under it', () => {
+  const catalogs = { codes: ['en', 'sl'], defaultLocale: 'en', shared: { en: { 'list.0': 'One', 'list.1': 'Two', 'only.en': 'x' }, sl: { 'list.0': 'Ena', 'list.1': 'TODO_TRANSLATION: Two' } } }
+  const out = transform(`const a = te('only.en'); const b = $tm('list')`, '/x/a.ts', catalogs, false)!
+  assert.deepEqual(Object.values(out.messages), [['1', ''], ['["One","Two"]', '["Ena","Two"]']])
+  assert.match(out.code, /^import .*\nconst a = __te\('__WB_\w+__'\); const b = __tm\('__WB_\w+__'\)$/)
+  assert.equal(transform(`$i18n.t('only.en')`, '/x/b.ts', catalogs, false)!.code.split('\n')[1], `__t('__WB_${Object.keys(transform(`t('only.en')`, '/x/c.ts', catalogs, false)!.messages)[0]}__')`)
+})
+
+it('reads nested catalogs as key paths, and writes each key back where it was', () => {
+  const file = { home: { title: 'Home', list: ['a', 'b'] }, flat: 'Flat' }
+  assert.deepEqual(flatten(file), { 'home.title': 'Home', 'home.list.0': 'a', 'home.list.1': 'b', 'flat': 'Flat' })
+  assert.deepEqual(nest({ 'home.title': 'Domov', 'home.list.0': 'A', 'home.list.1': 'B', 'flat': 'Ravno', 'New one': 'Nov' }, file), { 'New one': 'Nov', 'flat': 'Ravno', 'home': { list: ['A', 'B'], title: 'Domov' } })
+})
+
+function routing(strategy: 'no_prefix' | 'prefix_except_default' | 'prefix' | 'prefix_and_default', detect = {}) {
+  return {
+    locales: [{ code: 'en', language: 'en' }, { code: 'sl', language: 'sl-SI' }, { code: 'pt-br', language: 'pt-BR' }],
+    defaultLocale: 'en',
+    strategy,
+    detect: { browser: true, cookieKey: 'locale', redirectOn: 'root' as const, alwaysRedirect: false, ...detect },
+  }
+}
+
+it('finds a visitor\'s language: the cookie, then the browser\'s languages, then the fallback, then the default', () => {
+  const o = routing('no_prefix')
+  const pick = (cookie: string, accept: string) => detectLocale(cookie, accept, o).locale
+  assert.equal(pick('a=1; locale=sl', ''), 'sl')
+  assert.equal(pick('locale=xx', 'de-AT,de;q=0.9,sl;q=0.8'), 'sl')
+  assert.equal(pick('', 'pt-BR'), 'pt-br')
+  assert.equal(pick('', 'en;q=0.1, sl-SI;q=0.9'), 'sl')
+  assert.equal(pick('', 'fr, *'), 'en')
+  assert.equal(detectLocale('', 'fr', { ...o, detect: { ...o.detect, fallbackLocale: 'sl' } }).locale, 'sl')
+  assert.equal(detectLocale('locale=sl', 'pt-BR', { ...o, detect: { ...o.detect, browser: false } }).locale, 'sl', 'the cookie still counts with detection off')
+  assert.equal(detectLocale('', 'pt-BR', { ...o, detect: { ...o.detect, browser: false } }).locale, 'en')
+})
+
+it('knows a page\'s language from its URL, and the same page in another language, per strategy', () => {
+  const o = routing('prefix_except_default')
+  assert.deepEqual(['/', '/about', '/sl', '/sl/about?x=1', '/en/about', '/slovenia'].map(p => localeFromPath(p, o)), ['en', 'en', 'sl', 'sl', 'en', 'en'])
+  assert.equal(localeFromPath('/about', routing('prefix')), undefined)
+  assert.equal(localeFromPath('/sl/about', routing('no_prefix')), undefined)
+  assert.equal(pathIn('/sl/about?x=1#h', 'en', o), '/about?x=1#h')
+  assert.equal(pathIn('/about', 'pt-br', o), '/pt-br/about')
+  assert.equal(pathIn('/sl', 'en', o), '/')
+  assert.equal(pathIn('/', 'sl', o), '/sl')
+  assert.equal(pathIn('/sl/about', 'en', routing('prefix')), '/en/about')
+  assert.equal(pathIn('/about', 'en', routing('prefix_and_default')), '/en/about')
+})
+
+it('sends a visitor to their language as @nuxtjs/i18n does: on / once, every path, or always with prefix', () => {
+  const to = (path: string, cookie: string, accept: string, o = routing('prefix_except_default')) => redirectTarget(path, detectLocale(cookie, accept, o), o, pathIn)
+  assert.equal(to('/', '', 'sl'), '/sl')
+  assert.equal(to('/?q=1', '', 'sl'), '/sl?q=1')
+  assert.equal(to('/', 'locale=en', 'sl'), undefined, 'the cookie remembers a choice: once')
+  assert.equal(to('/', 'locale=sl', 'en', routing('prefix_except_default', { alwaysRedirect: true })), '/sl')
+  assert.equal(to('/about', '', 'sl'), undefined, 'redirectOn root')
+  assert.equal(to('/about', '', 'sl', routing('prefix_except_default', { redirectOn: 'all' })), '/sl/about')
+  assert.equal(to('/sl/about', '', 'en', routing('prefix_except_default', { redirectOn: 'no prefix' })), undefined)
+  assert.equal(to('/', '', 'sl', routing('prefix_except_default', { browser: false })), undefined)
+  assert.equal(to('/about', '', 'sl', routing('prefix')), '/sl/about', 'prefix: never without one')
+  assert.equal(to('/en/about', '', 'sl', routing('prefix')), undefined)
+  assert.equal(to('/', '', 'sl', routing('no_prefix')), undefined)
+})
+
+it('runs the same functions from their source, as the inline script of a static page does', () => {
+  const o = routing('prefix_except_default')
+  // eslint-disable-next-line no-new-func
+  const script = new Function('cookie', 'accept', 'path', `const o = ${JSON.stringify(o)}
+const found = (${detectLocale})(cookie, accept, o)
+return (${redirectTarget})(path, found, o, ${pathIn}) ?? (${localeFromPath})(path, o) ?? found.locale`)
+  assert.equal(script('', 'sl', '/'), '/sl')
+  assert.equal(script('locale=en', 'sl', '/'), 'en')
+  assert.equal(script('', 'en', '/sl/about'), 'sl')
 })

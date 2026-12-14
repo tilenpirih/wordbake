@@ -59,3 +59,24 @@ it('puts every key in the catalogs, keeps what was translated, drops what nothin
   assert.deepEqual(extract([root], [join(root, 'app'), join(root, 'server')], options).changes, [])
   assert.equal(readFileSync(join(root, 'i18n/locales/sl.json'), 'utf8').split('\n')[1], '  "Close": "Zapri",')
 })
+
+it('keeps a nested catalog nested, and keeps what te(), tm() and linked messages use without adding them', () => {
+  const nested = mkdtempSync(join(tmpdir(), 'wordbake-nested-'))
+  after(() => rmSync(nested, { recursive: true, force: true }))
+  const put = (file: string, content: string) => {
+    mkdirSync(dirname(join(nested, file)), { recursive: true })
+    writeFileSync(join(nested, file), content)
+  }
+  put('app/pages/index.vue', `<template>{{ t('home.title') }} {{ te('home.badge') ? t('New') : '' }} <li v-for="f in tm('features')">{{ rt(f) }}</li></template>\n`)
+  put('i18n/locales/en.json', JSON.stringify({ brand: 'Kova', home: { title: 'Welcome to @:brand', badge: 'Beta', old: 'Gone' }, features: ['Fast', 'Small'] }))
+  put('i18n/locales/sl.json', JSON.stringify({ brand: 'Kova', home: { title: 'Dobrodošli v @:brand' }, features: ['Hiter'] }))
+  const out = Object.fromEntries(extract([nested], [join(nested, 'app')], options).changes.map(c => [c.file.slice(nested.length + 1), JSON.parse(c.content)]))
+  assert.deepEqual(out['i18n/locales/en.json'], { New: 'New', brand: 'Kova', features: ['Fast', 'Small'], home: { badge: 'Beta', title: 'Welcome to @:brand' } })
+  // What Slovenian lacks goes where English has it.
+  assert.deepEqual(out['i18n/locales/sl.json'], {
+    New: 'TODO_TRANSLATION: New',
+    brand: 'Kova',
+    features: ['Hiter', 'TODO_TRANSLATION: features.1'],
+    home: { badge: 'TODO_TRANSLATION: home.badge', title: 'Dobrodošli v @:brand' },
+  })
+})

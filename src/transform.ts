@@ -1,15 +1,22 @@
+import type { Json } from './options.ts'
 import { createHash } from 'node:crypto'
 import MagicString from 'magic-string'
-import { isTranslated } from './options.ts'
+import { flatten, isTranslated } from './options.ts'
+import { link } from './runtime/format.ts'
 
 // t('…') to __t('__WB_<id>__', …) when the app is built, in .vue, .ts and .js alike. The id stands for one message in
 // every language, which a component's own <i18n> block or the catalogs give. The browser's production bundle then gets
 // the text itself in place of the id, once per language (specialize.ts); the server and dev register the messages
 // instead (`register`) and look them up per request.
 //
-//   t('…') / $t('…')    the component's <i18n> block first, then the catalogs
+//   t('…') / $t('…')    the component's <i18n> block first, then the catalogs (also $i18n.t('…'))
 //   tg('…')             the catalogs only (vue-i18n's global scope)
+//   te('…') / $te('…')  whether the page's language has it translated, as a constant
+//   tm('…') / $tm('…')  the messages under a key (`list` → list.0, list.1…), as an object or array
 //   <i18n-t keypath>    the catalogs, the message itself (placeholders kept for the slots)
+//
+// A message's text in a language is its own translation, else the first of its fallbacks' (pt-br → pt → default),
+// else the key; linked messages (@:other.key) are written in.
 
 export interface Catalogs {
   /** Language codes in order, the default one among them. */
@@ -17,12 +24,14 @@ export interface Catalogs {
   defaultLocale: string
   /** The catalogs per language. */
   shared: Record<string, Record<string, string>>
+  /** Per language, the languages a missing translation comes from (options.ts). */
+  fallbacks?: Record<string, string[]>
 }
 
 export const RUNTIME = '#wordbake/runtime'
 const LITERAL = String.raw`\(\s*(['"])((?:\\.|(?!\2).)*?)\2`
-const CALL = new RegExp(String.raw`(?<![\w$.])(\$t|tg|t)${LITERAL}`, 'g')
-export const DYNAMIC = /(?<![\w$.])(?:\$t|tg|t)\(\s*(?!['")\s])/
+const CALL = new RegExp(String.raw`(?<![\w$.])(?:\$i18n\.)?(\$te|\$tm|\$t|tg|te|tm|t)${LITERAL}`, 'g')
+export const DYNAMIC = /(?<![\w$.])(?:\$i18n\.)?(?:\$te|\$tm|\$t|tg|te|tm|t)\(\s*(?!['")\s])/
 const I18N_T_TAG = /<(?:I18nT|i18n-t)\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi
 const KEYPATH = /(?<![:\w-])keypath\s*=\s*(['"])((?:\\.|(?!\1).)*?)\1/
 // A top-level block starts its line: `<i18n>` in a comment or a string isn't one.
@@ -49,8 +58,8 @@ export function scannable(source: string) {
     .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1')
 }
 
-/** A component's <i18n> block, or null; throws rather than let a broken one go unnoticed. */
-export function parseBlock(source: string, file: string): Record<string, Record<string, string>> | null {
+/** A component's <i18n> block as written (nested or flat), or null; throws rather than let a broken one go unnoticed. */
+export function parseRawBlock(source: string, file: string): Record<string, Json> | null {
   const block = I18N_BLOCK.exec(source)
   if (!block)
     return null
@@ -60,6 +69,12 @@ export function parseBlock(source: string, file: string): Record<string, Record<
   catch (error) {
     throw new Error(`${file}: its <i18n> block isn't valid JSON (${(error as Error).message})`)
   }
+}
+
+/** A component's <i18n> block, each language's keys flat (`nav.home`). */
+export function parseBlock(source: string, file: string): Record<string, Record<string, string>> | null {
+  const raw = parseRawBlock(source, file)
+  return raw && Object.fromEntries(Object.entries(raw).map(([code, messages]) => [code, flatten(messages)]))
 }
 
 export interface Transformed {
@@ -76,9 +91,10 @@ export interface Transformed {
  * import that hands them to the runtime (the server, dev), `virtual:wordbake/<file id>-<content id>`.
  */
 export function transform(source: string, file: string, catalogs: Catalogs, register: boolean): Transformed | null {
-  const { codes, defaultLocale, shared } = catalogs
+  const { codes, shared } = catalogs
+  const fallbacks = catalogs.fallbacks ?? Object.fromEntries(codes.map(c => [c, c === catalogs.defaultLocale ? [] : [catalogs.defaultLocale]]))
   const isVue = file.endsWith('.vue')
-  if (!source.includes('t(') && !(isVue && /<i18n/i.test(source)))
+  if (!/t[em]?\(/.test(source) && !(isVue && /<i18n/i.test(source)))
     return null
   const s = new MagicString(source)
   const block = isVue ? I18N_BLOCK.exec(source) : null
@@ -87,16 +103,33 @@ export function transform(source: string, file: string, catalogs: Catalogs, regi
     s.remove(block.index, block.index + block[0].length)
   const messages: Record<string, string[]> = {}
   const missing = new Set<string>()
-  const idFor = (key: string, own: boolean) => {
-    const found = (code: string) => [own ? local[code]?.[key] : undefined, shared[code]?.[key]].find(isTranslated)
-    if (!codes.some(code => (own && local[code] && key in local[code]) || key in (shared[code] ?? {})))
-      missing.add(key)
-    // The default language's text is the key unless a catalog says otherwise; an untranslated one falls back to it.
-    const fallback = found(defaultLocale) ?? key
-    const texts = codes.map(code => found(code) ?? fallback)
+  const translated = (code: string, key: string, own: boolean) => [own ? local[code]?.[key] : undefined, shared[code]?.[key]].find(isTranslated)
+  const raw = (code: string, key: string, own: boolean) => [code, ...fallbacks[code]!].map(c => translated(c, key, own)).find(v => v !== undefined)
+  // The default language's text is the key unless a catalog says otherwise.
+  const text = (code: string, key: string, own: boolean) => link(raw(code, key, own) ?? key, k => raw(code, k, own))
+  const has = (key: string, own: boolean) => codes.some(code => (own && local[code] && key in local[code]) || key in (shared[code] ?? {}))
+  const idOf = (texts: string[]) => {
     const id = messageId(texts)
     messages[id] = texts
     return id
+  }
+  const idFor = (key: string, own: boolean) => {
+    if (!has(key, own))
+      missing.add(key)
+    return idOf(codes.map(code => text(code, key, own)))
+  }
+  // te(): '1' where the language has its own translation, '' where it hasn't.
+  const existsFor = (key: string, own: boolean) => idOf(codes.map(code => translated(code, key, own) === undefined ? '' : '1'))
+  // tm(): every key under `key`, as the object (or array) they make, as JSON.
+  const treeFor = (key: string, own: boolean) => {
+    const leaves = new Set<string>()
+    for (const source of [...(own ? Object.values(local) : []), ...Object.values(shared)]) {
+      for (const k of Object.keys(source ?? {})) {
+        if (k.startsWith(`${key}.`))
+          leaves.add(k.slice(key.length + 1))
+      }
+    }
+    return idOf(codes.map(code => JSON.stringify(tree([...leaves].sort().map(l => [l, text(code, `${key}.${l}`, own)])))))
   }
   // Not in the block, nor in a comment (`// what t('…') becomes`).
   const skipped: [number, number][] = [...source.matchAll(COMMENT)].map(m => [m.index, m.index + m[0].length])
@@ -107,9 +140,12 @@ export function transform(source: string, file: string, catalogs: Catalogs, regi
   for (const m of source.matchAll(CALL)) {
     if (inBlock(m.index))
       continue
-    const id = idFor(unescape(m[3]!), m[1] !== 'tg' && isVue)
+    const name = m[1]!.replace('$', '')
+    const key = unescape(m[3]!)
+    const own = name !== 'tg' && isVue
+    const [fn, id] = name === 'te' ? ['__te', existsFor(key, own)] : name === 'tm' ? ['__tm', treeFor(key, own)] : ['__t', idFor(key, own)]
     // `t('Stop'` → `__t('__WB_…__'`: the rest of the call (params, count) stays as written.
-    s.overwrite(m.index, m.index + m[0].length, `__t('${placeholder(id)}'`)
+    s.overwrite(m.index, m.index + m[0].length, `${fn}('${placeholder(id)}'`)
   }
   if (isVue) {
     for (const tag of source.matchAll(I18N_T_TAG)) {
@@ -123,7 +159,7 @@ export function transform(source: string, file: string, catalogs: Catalogs, regi
   if (!Object.keys(messages).length)
     return block ? { code: s.toString(), map: s.generateMap({ hires: true, source: file }), messages, missing: [] } : null
 
-  const imports = [`import { __t, __tr } from '${RUNTIME}'`]
+  const imports = [`import { __t, __te, __tm, __tr } from '${RUNTIME}'`]
   if (register)
     imports.push(`import '${registrationId(file, messages)}'`)
   const lines = `\n${imports.join('\n')}\n`
@@ -143,6 +179,26 @@ export function transform(source: string, file: string, catalogs: Catalogs, regi
     }
   }
   return { code: s.toString(), map: s.generateMap({ hires: true, source: file }), messages, missing: [...missing] }
+}
+
+/** `[['0', 'a'], ['1', 'b']]` → `['a', 'b']`; `[['x.y', 'a']]` → `{ x: { y: 'a' } }`. */
+function tree(entries: [string, string][]): Json {
+  const out: Record<string, any> = {}
+  for (const [path, value] of entries) {
+    const segs = path.split('.')
+    let node = out
+    for (const seg of segs.slice(0, -1))
+      node = node[seg] ??= {}
+    node[segs.at(-1)!] = value
+  }
+  const arrays = (v: any): Json => {
+    if (typeof v !== 'object')
+      return v
+    const keys = Object.keys(v)
+    const list = keys.length && keys.every((k, i) => k === String(i))
+    return list ? keys.map(k => arrays(v[k])) : Object.fromEntries(keys.map(k => [k, arrays(v[k])]))
+  }
+  return arrays(out)
 }
 
 /**

@@ -33,11 +33,16 @@ useHead({ title: () => t('Wordbake demo') })
       <h2>{{ t('A sentence with a link in it') }}</h2>
       <i18n-t keypath="Read {page} to see what the build does with these words." tag="p">
         <template #page>
-          <nuxt-link to="/how-it-works">
+          <nuxt-link-locale to="/how-it-works">
             {{ t('how it works') }}
-          </nuxt-link>
+          </nuxt-link-locale>
         </template>
       </i18n-t>
+    </div>
+
+    <div class="card">
+      <h2>{{ t('Numbers and dates') }}</h2>
+      <p>{{ $n(1234567.5) }} · {{ $d(Date.UTC(2026, 11, 14), { dateStyle: 'long', timeZone: 'UTC' }) }}</p>
     </div>
 
     <div class="card">

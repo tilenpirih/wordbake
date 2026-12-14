@@ -45,7 +45,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "node --test test/unit/*.test.ts",
-    "test:e2e": "node --test test/e2e/*.test.ts",
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.test.ts",
     "typecheck": "pnpm stub && tsc --noEmit && nuxi typecheck demo",
     "bench": "pnpm stub && node bench/run.mjs"
   },

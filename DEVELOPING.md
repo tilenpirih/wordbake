@@ -13,9 +13,12 @@ src/              the package
   cli.ts          the `wordbake` command
   options.ts      options and catalogs, shared by the module and the CLI
   runtime/        what runs in the app: t, useI18n, setLocale, <i18n-t>, the plugins, the server's t
+    detect.ts     a visitor's language and where to send them, shared by the server, the app and static pages
+    routing.ts    useLocalePath and the rest of @nuxtjs/i18n's routing composables; links.ts its two links
+    server/       the request's language, the script tags, redirects, the server's t
 demo/             a Nuxt app that uses the package from this folder
 test/unit/        the transform, the format, detection, extract (plain node, fast)
-test/e2e/         builds the demo and checks what it serves
+test/e2e/         builds the demo in each rendering mode and checks what it serves (static.test.ts in Chromium)
 bench/            the benchmark (bench/README.md), its results in bench/results/
 dist/             what the build makes, and what npm gets (not in git)
 ```
@@ -61,7 +64,8 @@ some: a copy of each for sl, de".
 
 ```sh
 pnpm test         # unit tests, a few seconds
-pnpm test:e2e     # builds the demo and checks what it serves, a few seconds
+pnpm test:e2e     # builds the demo four ways and checks what each serves, ~20 seconds; the static and SPA
+                  # pages open in Chromium (playwright's, /usr/bin/chromium or CHROMIUM=…; skipped without one)
 pnpm lint         # pnpm lint:fix fixes what it can
 pnpm typecheck
 pnpm bench        # the benchmark: Linux, Chromium, ~5 minutes (bench/README.md)

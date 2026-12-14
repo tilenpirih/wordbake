@@ -30,9 +30,12 @@ The cost is the last line: each language gets its own copy of the scripts that h
 
 - [Install](#install)
 - [Writing text](#writing-text)
+- [Languages in the URL](#languages-in-the-url)
 - [Switching languages](#switching-languages)
+- [Rendering modes](#rendering-modes)
 - [On the server](#on-the-server)
 - [The catalogs](#the-catalogs)
+- [Other libraries' words](#other-libraries-words)
 - [Options](#options)
 - [How it works](#how-it-works)
 - [Limitations](#limitations)
@@ -57,8 +60,9 @@ export default defineNuxtConfig({
 })
 ```
 
-The first language is the default. Its text is what you write in the code, so the keys are plain English (or
-whatever the first language is). Each language's words go in `i18n/locales/<code>.json`:
+The first language is the default. Its pages are where they were (`/about`), the others' have their code in front
+(`/de/about`, `/sl/about`). Its text is what you write in the code, so the keys are plain English (or whatever the
+first language is). Each language's words go in `i18n/locales/<code>.json`:
 
 ```json
 {
@@ -70,7 +74,9 @@ whatever the first language is). Each language's words go in `i18n/locales/<code
 You don't have to write those files by hand. Run `nuxi dev`, write `t('Some text')` anywhere, save, and the key shows
 up in every catalog for someone to translate (see [The catalogs](#the-catalogs)).
 
-Needs Nuxt 4 and server-side rendering: the server picks each page's language (see [Limitations](#limitations)).
+Needs Nuxt 4. Works with server rendering, `nuxi generate` and `ssr: false` alike (see
+[Rendering modes](#rendering-modes)). The options and composables are @nuxtjs/i18n's, so its config moves over as it
+is (see [Coming from @nuxtjs/i18n](#coming-from-nuxtjsi18n)).
 
 ## Writing text
 
@@ -115,8 +121,25 @@ has, in that order:
 { "{count} apple | {count} apples": "{count} jabolko | {count} jabolki | {count} jabolka | {count} jabolk" }
 ```
 
-Keys can also be ids, `t('home.title')`, with the default language's catalog giving the text. Text as the key is the
-easier way: the code reads as the page does, and a missing translation shows the default language, not an id.
+Keys can also be ids, `t('home.title')`, with the default language's catalog giving the text, nested or not:
+`{ "home": { "title": "Welcome" } }` is `home.title`, as in vue-i18n. Text as the key is the easier way: the code
+reads as the page does, and a missing translation shows the default language, not an id.
+
+A missing translation comes from the language's base language first (`pt-br` from `pt`), then `fallbackLocale`, then
+the default language.
+
+### More of vue-i18n
+
+| You write | You get |
+|---|---|
+| `te('home.badge')` | whether the page's language has it translated |
+| `tm('features')` with `rt(item)` | the messages under a key: `["Fast", "Small"]` for `features.0`, `features.1` |
+| `"title": "Welcome to @:brand"` in a catalog | a linked message, written in when the app is built; `@.upper:brand`, `@.lower:`, `@.capitalize:` too |
+| `$n(1234.5)`, `$n(9.99, 'currency')` | `1.234,5`, `9,99 €` in German: `Intl.NumberFormat`, with the named formats of `numberFormats` |
+| `$d(date, 'short')`, `$d(date, { dateStyle: 'long' })` | the date as the page's language writes it, with `datetimeFormats` |
+| `$i18n.t('…')`, `useNuxtApp().$i18n` | the same as `useI18n()` |
+
+`te()` and `tm()` are built in like `t()`, so their key is a literal too. `d` and `n` come from `useI18n()`.
 
 ### A sentence with a component in it
 
@@ -156,6 +179,61 @@ of the app has "Empty" the adjective.
 `useI18n()` returns the same `t`, so code written for vue-i18n (`const { t } = useI18n()`) keeps working, and so does
 `$t` in templates.
 
+## Languages in the URL
+
+Every page has a route per language, named as @nuxtjs/i18n names them: `/de/about` is `about___de`. `strategy` says
+where the language goes:
+
+| `strategy` | English (default) | German |
+|---|---|---|
+| `prefix_except_default` (the default) | `/about` | `/de/about` |
+| `prefix` | `/en/about` | `/de/about` |
+| `prefix_and_default` | `/about` and `/en/about` | `/de/about` |
+| `no_prefix` | `/about` | `/about`, by a cookie and the browser's languages |
+
+Link to a page in the page's language with `<nuxt-link-locale>` or `useLocalePath()`, and to this page in another
+language with `<switch-locale-path-link>` or `useSwitchLocalePath()`:
+
+```vue
+<script setup lang="ts">
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+</script>
+
+<template>
+  <nuxt-link-locale to="/about">
+    {{ t('About') }}
+  </nuxt-link-locale>
+  <nuxt-link :to="localePath('/pricing')">
+    {{ t('Pricing') }}
+  </nuxt-link>
+  <nuxt-link :to="localePath({ name: 'blog-slug', params: { slug } })">
+    {{ post.title }}
+  </nuxt-link>
+  <switch-locale-path-link locale="de">
+    Deutsch
+  </switch-locale-path-link>
+</template>
+```
+
+A plain `<NuxtLink to="/about">` goes to the default language's page, as with @nuxtjs/i18n. A link into another
+language loads that page anew (its scripts are in its language); a link within one navigates as any link does.
+
+**A visitor's language.** `detectBrowserLanguage` works as @nuxtjs/i18n's: a visitor who comes to `/` and whose browser
+prefers German is sent to `/de`, once. The cookie (`i18n_redirected`) then remembers the language of the last page they
+saw. `redirectOn: 'all'` sends them from every page, `'no prefix'` from every page without a prefix, `alwaysRedirect`
+on every visit, and `detectBrowserLanguage: false` never. API routes are never redirected.
+
+**Search engines.** `useLocaleHead()` gives each page's `<html lang dir>`, its URL in every language (`hreflang`,
+`x-default`), its canonical URL and `og:locale`. Set `baseUrl` so prerendered pages have the right origin:
+
+```ts
+// app/app.vue, <script setup>
+useHead(useLocaleHead())
+```
+
+`useRouteBaseName()` gives a route's name without its language (`about`), `useLocaleRoute()` the resolved route.
+
 ## Switching languages
 
 ```vue
@@ -172,14 +250,33 @@ const { locale, locales, setLocale } = useI18n()
 </template>
 ```
 
-- `locale`: the page's language (read-only).
-- `locales`: `{ code, name, language }` for each language. `name` is the language's own name for itself ("Deutsch",
-  "Slovenščina") unless you give one.
-- `setLocale(code)`: keeps the choice in a cookie and reloads the page. The scripts are different per language, so a
-  switch is a reload, not a re-render.
+- `locale`: the page's language. Setting it is `setLocale()`.
+- `locales`: `{ code, name, language, dir }` for each language. `name` is the language's own name for itself
+  ("Deutsch", "Slovenščina") unless you give one; `dir` is `rtl` for Arabic, Hebrew, Persian and the rest.
+- `setLocale(code)`: loads this page in that language (`/de/about`; with `no_prefix`, the same URL with the cookie
+  set). The scripts are different per language, so a switch loads the page, it doesn't re-render it.
+  `nuxtApp.hook('i18n:beforeLocaleSwitch', ctx => …)` runs first and can change `ctx.newLocale`.
+- Also there, as in @nuxtjs/i18n: `localeCodes`, `localeProperties`, `defaultLocale`, `strategy`,
+  `getBrowserLocale()`, `getLocaleCookie()`, `setLocaleCookie(code)`.
 
-A visitor's language is decided on the server for every request: the cookie, then the browser's `Accept-Language`
-(`de-AT` finds `de`), then the default. `<html lang>` is set to it.
+`<html lang dir>` is set to the page's language.
+
+## Rendering modes
+
+Each language's words are in its own scripts, so something has to pick a page's scripts before they load: the server
+when it renders the page, or, for a page written ahead of time, a small script inline in it that does what the server
+would (the URL, then the cookie, then the browser's languages).
+
+| Mode | The page's language |
+|---|---|
+| Server rendering (`nuxi build`) | the server's choice, for every request |
+| `nuxi generate`, `prerender` route rules | every page written once per language (`/de/about/index.html`); at `/`, the inline script sends a visitor to theirs |
+| `ssr: false`, from the server | the server points the shell at the language's scripts |
+| `ssr: false` on a static host (`nuxi generate`) | the shell's inline script loads the language's scripts |
+| `swr`, `isr`, `cache` route rules, a CDN | cached per URL, so per language; a response that depends on the cookie says `Vary: Cookie, Accept-Language` |
+
+With `no_prefix`, the URL doesn't say the language, so a page written ahead of time can only be in one: the build
+warns. And Nitro's own `swr`/`cache` keep one copy per URL, whatever its `Vary`: use a prefix strategy with them.
 
 ## On the server
 
@@ -199,8 +296,15 @@ For work outside a request, or in someone else's language (an email to another u
 await withLocale(user.locale, () => sendMail(user.email, t('Your export is ready')))
 ```
 
-To decide the language yourself (a signed-in user's setting, the domain), set `event.context.locale` in a server
-middleware. It runs after wordbake's detection and wins over it:
+`useTranslation(event)` gives a `t` for that event's language, as @nuxtjs/i18n's does.
+
+A request's language is its URL's (`/de/…`), else the visitor's: the cookie, then `Accept-Language` (`de-AT` finds
+`de`), then the default. An API route has no language in its URL, so it answers in the visitor's, and says so with
+`Vary: Cookie, Accept-Language`.
+
+To decide the visitor's language yourself (a signed-in user's setting, the domain), set `event.context.locale` in a
+server middleware. It runs after wordbake's detection and wins over it, for API routes and for where `/` sends them
+(with `no_prefix`, for the pages too):
 
 ```ts
 // server/middleware/locale.ts
@@ -214,15 +318,16 @@ export default defineEventHandler(async (event) => {
 ## The catalogs
 
 `i18n/locales/<code>.json`, one per language, from the project's root (and from each layer's, for layers that have
-their own). A value starting with `TODO_TRANSLATION: ` hasn't been translated yet: the page shows the default
-language's text in its place.
+their own), flat or nested. A value starting with `TODO_TRANSLATION: ` hasn't been translated yet: the page shows the
+fallback's text in its place.
 
 **In dev**, a key you write is added to every catalog when you save the file: the default language gets the text, the
 others `TODO_TRANSLATION: <text>`. Turn that off with `autoExtract: false`.
 
 **`wordbake extract`** goes through the whole project (app, server, shared, layers) and brings the catalogs in line
 with the code: it adds keys that are missing, removes keys nothing uses any more and keeps every translation that's
-still used.
+still used. A key `te()` asks about, one under a `tm()` and one a message links to are kept. A nested file stays
+nested, each key where it was (a new one where the other languages have it).
 
 ```sh
 npx wordbake extract           # update the catalogs
@@ -231,11 +336,47 @@ npx wordbake extract --check   # in CI: fail if they're out of date or anything 
 
 It also tidies `<i18n>` blocks: a key a component has in its block stays there, with every language listed.
 
-### Vuetify
+## Other libraries' words
 
-With [vuetify-nuxt-module](https://github.com/vuetifyjs/nuxt-module), Vuetify's own labels ("Close", "No data
-available", the date picker) follow the page's language. Only that language's Vuetify messages are sent to the
-browser.
+wordbake translates your project's code. A UI library's own labels ("Close", "No data available", a date picker's
+month names) are in the library, and each library takes its language its own way. wordbake knows none of them; these
+are the three cases you'll meet.
+
+**The library takes text you hand it** (a prop, an option): hand it `t()`. It's baked in like the rest of your words.
+
+```vue
+<v-data-table :no-data-text="t('Nothing here yet')" />
+```
+
+**The library ships its own translations**: load the page's language in a plugin, with one `import()` per language
+and the path written out in each. Each becomes a small chunk, and a page fetches only its own language's. The
+language doesn't change while the page is open, so this runs once. Vuetify, with vuetify-nuxt-module, which waits for
+its `vuetify:configuration` hook before it starts:
+
+```ts
+// app/plugins/vuetify-locale.ts
+const packs = {
+  de: () => import('vuetify/lib/locale/de.js'),
+  sl: () => import('vuetify/lib/locale/sl.js'),
+}
+
+export default defineNuxtPlugin((nuxtApp) => {
+  const code = useI18n().locale.value
+  nuxtApp.hook('vuetify:configuration', async ({ vuetifyOptions }) => {
+    const pack = await packs[code as keyof typeof packs]?.()
+    vuetifyOptions.locale = { ...vuetifyOptions.locale, locale: code, fallback: 'en', messages: pack ? { [code]: pack.default } : {} }
+  })
+})
+```
+
+Any other library is the same: find where it takes its language, and a file per language it ships. If it only
+exports every language from one module, that one chunk has them all. The chunk is one more request before the page
+hydrates.
+
+**Dates and numbers**: `$d` and `$n` (or `Intl` with `useI18n().locale`) know every language and cost nothing to
+download.
+
+A library whose components call vue-i18n's `useI18n()` themselves needs vue-i18n, which wordbake isn't.
 
 ## Options
 
@@ -243,10 +384,24 @@ browser.
 export default defineNuxtConfig({
   modules: ['wordbake'],
   wordbake: {
-    locales: ['en', 'de'], // codes, or { code, name?, language? }
+    locales: ['en', 'de'], // codes, or { code, name?, language?, dir? }
     defaultLocale: 'en', // the first of locales by default
+    strategy: 'prefix_except_default', // or 'prefix', 'prefix_and_default', 'no_prefix'
+    detectBrowserLanguage: { // or false: the URL (and with no_prefix the cookie setLocale writes) only
+      useCookie: true, // remember the language, so a visitor is sent to it once
+      cookieKey: 'i18n_redirected',
+      cookieDomain: undefined, // '.example.com' to share it with subdomains
+      cookieSecure: false,
+      cookieCrossOrigin: false, // SameSite=None; Secure, for a site in another site's iframe
+      redirectOn: 'root', // or 'all', 'no prefix'
+      alwaysRedirect: false,
+      fallbackLocale: undefined, // when the browser asks for none of ours; the default language otherwise
+    },
+    baseUrl: 'https://example.com', // for useLocaleHead's absolute URLs
+    fallbackLocale: { 'de-ch': ['de'] }, // or 'en', ['de', 'en']; base language and default are implied
+    numberFormats: { de: { currency: { style: 'currency', currency: 'EUR' } } }, // $n(9.99, 'currency')
+    datetimeFormats: { en: { short: { dateStyle: 'short' } } }, // $d(date, 'short')
     dir: 'i18n/locales', // the catalogs' folder, from the root of the project and of each layer
-    cookie: 'locale', // where setLocale keeps the choice
     autoExtract: true, // add new keys to the catalogs while nuxi dev runs
   },
 })
@@ -256,9 +411,10 @@ A locale as an object:
 
 | | |
 |---|---|
-| `code` | In the cookie and the catalog's file name: `de`, `pt-br`. |
+| `code` | In the URL, the cookie and the catalog's file name: `de`, `pt-br`. |
 | `name` | For a language switcher. By default the language's name in itself (`Intl.DisplayNames`). |
-| `language` | The BCP 47 tag for `<html lang>` and plural rules. The code by default. |
+| `language` | The BCP 47 tag for `<html lang>`, hreflang and plural rules. The code by default. |
+| `dir` | `<html dir>`: `ltr`, `rtl` or `auto`. The language's own by default (`Intl.Locale`). |
 
 ## How it works
 
@@ -277,10 +433,19 @@ words stay where they are and are shared by every language. So that the entry's 
 that has no words and can't reach any (Vue, most of Nuxt's runtime, most libraries) gets a chunk of its own: in the
 benchmark's app, 190 KB that every language shares, and a 9 KB copy of the entry per language.
 
+**Every page has a route per language** (`/de/about`, named `about___de`), added when Nuxt reads the pages, so
+everything Nuxt does by path (its 404s, payloads, prerendering, route rules) sees each language's pages. A route rule
+for `/about` applies to `/de/about` too, and what's prerendered is prerendered in every language.
+
 **When a page is rendered**, the server points its `<script>` and `modulepreload` tags at the folder of the page's
 language. A Slovenian page loads `/_nuxt/sl/entry.js`, which imports the shared chunk and `/_nuxt/sl/index.js`, and
 the browser never sees an English or German word. In the script, `__t('Živjo, {name}!', { name })` only has to fill
 in the values.
+
+**A page written ahead of time** has nobody to point its tags. A prerendered page has its language's tags already
+(its URL said which); at `/` it gets an inline script that sends a visitor to their language. An SPA's shell gets one
+that writes its script tags for the visitor's language. Both run the same functions the server does, from their
+source.
 
 What's left at run time is a function that fills placeholders and picks plural forms, 0.8 KB minified. There is no
 message compiler, no catalog to fetch and no lookup.
@@ -293,38 +458,51 @@ message compiler, no catalog to fetch and no lookup.
   const label = { open: () => t('Open'), closed: () => t('Closed') }[status]()
   ```
   Server code (`server/`) is the exception: its `t()` looks keys up when called, so a variable works there.
-- **A language switch reloads the page.** The page's scripts are in its language; another language is another set of
-  scripts.
-- **The language comes from a cookie or the browser, not the URL.** There are no `/de/…` routes, and no
-  `useLocalePath`. A server middleware can set `event.context.locale` from anything it likes (a domain, a user's
-  setting), but routing by a path prefix isn't built in.
-- **It needs the server.** Each page's language is chosen when it's rendered. `nuxi generate` writes static pages
-  that can't be chosen per visitor, and `ssr: false` hasn't been tried.
+- **A language switch loads the page.** The page's scripts are in its language; another language is another set of
+  scripts. Within a language, navigation is client-side as always.
+- **A page's path is the same in every language.** `/de/about`, not `/de/ueber-uns`: @nuxtjs/i18n's `customRoutes`
+  and `useSetI18nParams` (there, and a no-op) aren't. Nor is a domain per language (`differentDomains`): with
+  `no_prefix`, a server middleware can set `event.context.locale` by the domain.
+- **With `prefix`, only `/` is sent to a language.** Another path without a prefix is a 404.
+- **Pages written ahead of time with `no_prefix` are in the default language** (see
+  [Rendering modes](#rendering-modes)).
+- **The inline script of a page written ahead of time** needs `script-src 'unsafe-inline'` (or its hash) under a
+  Content Security Policy.
 - **More files on disk.** Every language gets a copy of each chunk with words in it. In the benchmark's app with 24
   languages, the client folder is 4.6 MB, against 0.6 MB with @nuxtjs/i18n (see [the benchmarks](BENCHMARKS.md)).
   A visitor still downloads one copy, but switching languages downloads that language's copies.
-- **The message format is the common part of vue-i18n's**: `{name}`, `{'@'}` literals and `|` plurals. Linked
-  messages (`@:key`), modifiers and `$d`/`$n` aren't there. Use `Intl.DateTimeFormat` and `Intl.NumberFormat` with
-  `useI18n().locale`.
+- **The message format is vue-i18n's, without custom modifiers or a custom message compiler**: `{name}`, `{'@'}`
+  literals, `|` plurals by the language's rules, linked messages with `upper`, `lower` and `capitalize`. Messages that
+  arrive at run time (`defineI18nLocale` loading from an API, `setLocaleMessage`) can't be: the words are in the
+  scripts.
 - **Only your project's files are transformed** (and its layers'), not packages in `node_modules`.
-- **`t` is taken by name.** Any call `t('…')` with a literal in your project's code is taken as a translation (a
-  method like `i18n.t('…')` isn't). Don't name another function `t`.
+- **`t`, `te` and `tm` are taken by name.** Any call `t('…')` with a literal in your project's code is taken as a
+  translation (`$i18n.t('…')` too; another method like `i18n.t('…')` isn't). Don't name another function `t`, `te` or
+  `tm`.
 - **It turns on Nitro's `experimental.asyncContext`**, so a `useHead()` getter evaluated after the render still knows
   the request's language.
 
 ## Coming from @nuxtjs/i18n
 
+Rename `i18n` to `wordbake` in nuxt.config. `locales` (`code`, `name`, `language`, `dir`), `defaultLocale`,
+`strategy`, `detectBrowserLanguage` and `baseUrl` mean what they meant. From `i18n.config.ts`, `fallbackLocale`,
+`numberFormats` and `datetimeFormats` move into the module's options. Each language's messages go in
+`i18n/locales/<code>.json`, nested as they were (`file`/`files` per locale and `lazy` don't apply: a page has only its
+own language's words anyway).
+
 | @nuxtjs/i18n | wordbake |
 |---|---|
-| `const { t } = useI18n()` | the same, or just `t()` |
-| `$t('key')` in templates | the same |
-| `t('key', { n })`, `t('key', count)` | the same |
+| `const { t, te, tm, rt, d, n, locale } = useI18n()` | the same, or just `t()` |
+| `$t`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n` | the same |
+| `t('key', { n })`, `t('key', count)`, linked messages | the same |
 | `<i18n-t keypath="…">` | the same, with a literal `keypath` |
 | `<i18n>` blocks | the same (JSON) |
-| `setLocale(code)` | the same, and it reloads the page |
-| `useLocalePath`, prefix strategies | not there: cookie and `Accept-Language` |
-| `langDir` with `file` per locale | `i18n/locales/<code>.json` |
-| `$d`, `$n`, linked messages | `Intl`, plain keys |
+| `useLocalePath`, `useLocaleRoute`, `useSwitchLocalePath`, `useRouteBaseName` | the same |
+| `<NuxtLinkLocale>`, `<SwitchLocalePathLink>`, `useLocaleHead` | the same |
+| `setLocale(code)`, `locale.value = code` | the same, and it loads the page in that language |
+| `i18n:beforeLocaleSwitch` | the same; `i18n:localeSwitched` isn't (the page loads anew) |
+| `useTranslation(event)` on the server | the same, or just `t()` |
+| `customRoutes`, `differentDomains`, `defineI18nLocale` | not there (see [Limitations](#limitations)) |
 
 ## License
 

@@ -9,8 +9,9 @@ pnpm dev         # http://localhost:3000
 
 ## Things to try
 
-- **Switch the language** in the menu at the top. The choice goes in a cookie, and the page reloads in that language.
-  Without a cookie, the browser's languages decide.
+- **Switch the language** in the menu at the top: the page loads at its URL in that language (`/sl`, `/de/how-it-works`).
+  Open `/` in a browser that prefers Slovenian or German and you're sent to `/sl` or `/de`, once: the cookie then
+  remembers. The links in the menu stay in the page's language without a reload.
 - **Edit a translation** in `i18n/locales/sl.json` and reload: it's there without a restart.
 - **Write new text.** Add `<p>{{ t('Something new') }}</p>` to `app/pages/index.vue` and save. The key appears in
   all three catalogs, in `sl.json` and `de.json` as `TODO_TRANSLATION: Something new`, and the page shows the English
@@ -31,13 +32,18 @@ pnpm dev         # http://localhost:3000
 
 | File | What it shows |
 |---|---|
-| `app/pages/index.vue` | `t()` in a template and in `useHead`, values, plurals, `<i18n-t>` with a link inside |
+| `app/pages/index.vue` | `t()` in a template and in `useHead`, values, plurals, `<i18n-t>` with a link inside, `$n` and `$d` |
 | `app/components/BasketCard.vue` | an `<i18n>` block: "Empty" the verb, where the catalogs have the adjective |
 | `app/composables/useGreeting.ts` | `t()` in a composable |
 | `app/stores/basket.ts` | `t()` in a Pinia getter, with Slovenian's four plural forms |
 | `app/utils/status.ts` | `t()` in a plain function |
+| `app/app.vue` | `<NuxtLinkLocale>`, and `useLocaleHead()` for hreflang and the canonical URL |
 | `app/components/LanguageSwitcher.vue` | `useI18n()`: `locale`, `locales`, `setLocale` |
 | `server/api/hello.get.ts` | `t()` and `getLocale()` on the server |
 | `i18n/locales/*.json` | the catalogs |
+
+`nuxt.config.ts` also has the other ways to render it, which the e2e tests build: `pnpm exec nuxi build --envName
+no-prefix` (the language in a cookie), `pnpm exec nuxi generate --envName static` (every page written ahead of time),
+`--envName prefix` (the same with every language prefixed, / only a redirect) and `--envName spa` (`ssr: false`). Each builds into its own `.output-<name>`.
 
 Changes to the package itself (`../src`) show up here too: see [DEVELOPING.md](../DEVELOPING.md).

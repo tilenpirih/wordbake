@@ -1,13 +1,18 @@
+<script setup lang="ts">
+// <html lang dir>, and every language's URL of this page for search engines (hreflang, canonical).
+useHead(useLocaleHead())
+</script>
+
 <template>
   <div class="page">
     <header>
       <nav>
-        <nuxt-link to="/">
+        <nuxt-link-locale to="/">
           {{ t('Home') }}
-        </nuxt-link>
-        <nuxt-link to="/how-it-works">
+        </nuxt-link-locale>
+        <nuxt-link-locale to="/how-it-works">
           {{ t('How it works') }}
-        </nuxt-link>
+        </nuxt-link-locale>
       </nav>
       <language-switcher />
     </header>

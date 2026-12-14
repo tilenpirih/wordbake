@@ -39,6 +39,31 @@ export function format(text: string, params: Record<string, unknown> | unknown[]
   })
 }
 
+// vue-i18n's linked messages: @:key, @.upper:key (lower, capitalize), @:{'key with spaces'}. A trailing dot ends the
+// sentence, not the key.
+const LINK = /@(?:\.(\w+))?:(?:\{'([^']*)'\}|([\w-]+(?:\.[\w-]+)*))/g
+const MODIFIERS: Record<string, (s: string) => string> = {
+  upper: s => s.toUpperCase(),
+  lower: s => s.toLowerCase(),
+  capitalize: s => s.charAt(0).toUpperCase() + s.slice(1),
+}
+
+/** The keys `text` links to. */
+export const linkedKeys = (text: string) => [...text.matchAll(LINK)].map(m => (m[2] ?? m[3])!)
+
+/** `text` with each linked message replaced by the text `lookup` finds for its key (left as written if none). */
+export function link(text: string, lookup: (key: string) => string | undefined, depth = 0): string {
+  if (depth > 8 || !text.includes('@'))
+    return text
+  return text.replace(LINK, (match, modifier: string | undefined, quoted: string | undefined, bare: string | undefined) => {
+    const found = lookup((quoted ?? bare)!)
+    if (found === undefined)
+      return match
+    const value = link(found, lookup, depth + 1)
+    return modifier && MODIFIERS[modifier] ? MODIFIERS[modifier](value) : value
+  })
+}
+
 /** vue-i18n's call shapes, t(key), t(key, count), t(key, params), t(key, params, count), and t(key, { count }). */
 export function formatCall(text: string, a: unknown, b: unknown, locale: string) {
   if (typeof a === 'number')
