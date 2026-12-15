@@ -70,13 +70,13 @@ export default async function explainer(api) {
   const l13 = await vo('Links stay in the page\'s language.', 0.6)
   const l14 = await vo('And in the network panel: the Slovenian page loaded its scripts from the S L folder, and one shared chunk. There\'s no catalog, and no i18n library.', 1)
   chapter(s4, t - 0.3, 'The demo')
-  browser(s4, l12.at, { take: 'switch', after: 0.2, rate: fit('switch', 0.2, s4, l12.at), focus: [400, 208, 1] }, { y: W.y, land: true })
+  browser(s4, l12.at, { take: 'switch', after: 0.2, rate: fit('switch', 0.2, s4, l12.at) }, { y: W.y, land: true })
   const pl = { take: 'plurals', after: 0.7, rate: fit('plurals', 0.7, l12.at, l13.at) }
   browser(l12.at, l13.at, pl, { y: W.y })
   plurals(l12.at, l13.at, pl, { y: 560 })
   browser(l13.at, l14.at, { take: 'link', after: 0.3, rate: fit('link', 0.3, l13.at, l14.at) }, { y: W.y })
   const h = Math.round(1600 * takes['tour-sl'].viewport.height / takes['tour-sl'].viewport.width)
-  const net = browser(l14.at, t - 0.3, { take: 'tour-sl', after: 0, rate: 0.9 / (t - 0.3 - l14.at), focus: [400, 208, 1] }, { y: W.y, inner: network('sl', 1600, h) })
+  const net = browser(l14.at, t - 0.3, { take: 'tour-sl', after: 0, rate: 0.9 / (t - 0.3 - l14.at) }, { y: W.y, inner: network('sl', 1600, h) })
   rise(`#${net.lid} .devtools`, l14.at + 0.4, { y: 400, d: 0.8 })
 
   // ─── in dev, and in CI ───
@@ -89,7 +89,7 @@ export default async function explainer(api) {
   const save = Math.min(l15.end - 0.1, s5 + 2.3)
   const after = Math.max(0, mark('dev-add', 'saved') - (save - s5))
   const devEnd = Math.min(l16.at + 1.3, s5 + takes['dev-add'].duration - after - 0.05)
-  browser(s5, devEnd, { take: 'dev-add', after, rate: 1, focus: [300, 160, 1.35] }, { y: W.y })
+  browser(s5, devEnd, { take: 'dev-add', after, rate: 1 }, { y: W.y })
   const newLine = '  <p>{{ t(\'Fresh from the oven.\') }}</p>'
   const ed = layer(s5, devEnd, place(1060, 320, code('index.vue', [vue[14].slice(2), { html: `<span class="typing">${highlight(newLine)}</span>` }, vue[15].slice(2)], { first: 15, lit: [16], w: 780, size: 28, cls: 'editor' })), 'top')
   rise(`#${ed} .at`, s5, { x: 60, y: 0 })
@@ -98,11 +98,11 @@ export default async function explainer(api) {
   fx('typing', save - 1.6, 0.12)
   catalogs(devEnd, l17.at, { x: 160, y: 230, w: 1600 })
   const saved2 = l17.at + 2.2
-  const tr = { take: 'dev-translate', after: Math.max(0, mark('dev-translate', 'saved') - 2.2), rate: 1, focus: [300, 170, 1.3] }
-  browser(l17.at, l18.at, { ...tr, rate: fit('dev-translate', tr.after, l17.at, l18.at) }, { x: 360, y: 300, w: 1200 })
+  const tr = { take: 'dev-translate', after: Math.max(0, mark('dev-translate', 'saved') - 2.2), rate: 1 }
+  browser(l17.at, l18.at, { ...tr, rate: fit('dev-translate', tr.after, l17.at, l18.at) }, { y: W.y })
   const line = data.dev.catalogs.sl.split('\n').findIndex(l => l.includes('Fresh from the oven'))
-  const json = layer(l17.at, l18.at, place(160, 100, code('i18n/locales/sl.json', [{ html: `  <span class="key">"Fresh from the oven."</span>: <span class="swap"><span class="old str"><span class="todo">"TODO_TRANSLATION: </span>Fresh from the oven."</span><span class="new str">"Sveže iz pečice."</span></span>,` }], { first: line + 1, lit: [line + 1], w: 1600, size: 32, cls: 'json' })), 'top')
-  rise(`#${json} .at`, l17.at, { y: -30 })
+  const json = layer(l17.at, l18.at, place(260, 740, code('i18n/locales/sl.json', [{ html: `  <span class="key">"Fresh from the oven."</span>: <span class="swap"><span class="old str"><span class="todo">"TODO_TRANSLATION: </span>Fresh from the oven."</span><span class="new str">"Sveže iz pečice."</span></span>,` }], { first: line + 1, lit: [line + 1], w: 1400, size: 30, cls: 'json' })), 'top')
+  rise(`#${json} .at`, l17.at, { y: 30 })
   js.push(`tl.set('#${json} .old', { display: 'none' }, ${T(saved2 - 1)})`, `tl.set('#${json} .new', { display: 'inline' }, ${T(saved2 - 1)})`)
   typed(`#${json} .new`, saved2 - 1, 0.8)
   // The check, as it ran: before the translations, and after.

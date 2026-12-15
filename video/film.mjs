@@ -65,13 +65,14 @@ function frame(take, [x, y, zoom = 1], w, h) {
 }
 
 /**
- * A take from beat a to b in a box w × h, the camera on the cursor (Screen Studio's way): centred on it, smoothed as a
- * hand would steer it, in close for each click (from `lead` s before it, `hold` s after) and while typing, back out over
+ * A take from beat a to b in a box w × h. By default the whole page, held still (zoom [1, 1]: the box has the page's
+ * proportions, so there is nothing to pan). With a `zoom`, the camera on the cursor (Screen Studio's way): centred on
+ * it, smoothed as a hand would steer it, in close for each click (from `lead` s before it, `hold` s after) and while typing, back out over
  * `back` s to show what the click did; never past the page's edges. `focus` [x, y]: a fixed point instead; `aim`
  * [[t, x, y]…]: points to look at, among the cursor's; `to` [x, y, zoom]: a slow move from `focus` to it instead. Each
  * click has a click's sound. Returns the box's html.
  */
-function follow(a, b, { take: name, after = 0, rate = 1, zoom = [1, 1.25], lead = 0.55, hold = 0.35, back = 0.9, w, h, focus, to, aim = [], sound = 0.3 }) {
+function follow(a, b, { take: name, after = 0, rate = 1, zoom = [1, 1], lead = 0.55, hold = 0.35, back = 0.9, w, h, focus, to, aim = [], sound = 0.3 }) {
   const [t0, t1] = [T(a), T(b)]
   const take = takes[name]
   if (!take)

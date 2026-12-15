@@ -1,21 +1,20 @@
-// The trailer: about 80 s cut to Kevin MacLeod's "Voxel Revolution" (122 BPM), readable without sound: one warm dark
-// ground, the product's own screens and output, a line under each shot saying what happens.
-//   q0–32     the thin intro: a line of index.vue, nuxi build, and what the build makes of the line (the bake)
-//   q32–40    the drop: the name
-//   q40–96    the main section: the demo in three languages, Slovenian's plurals, the requests a page makes, writing a
+// The trailer: about 82 s on Kevin MacLeod's "Backbay Lounge" (120 BPM), readable without sound: one warm dark ground,
+// the product's own screens and output, held still, a line under each shot saying what happens; cuts on the bar.
+//   q0–32     the track's quiet first eight bars: a line of index.vue, nuxi build, and what the build makes of it
+//   q32–40    the name, where the band comes in
+//   q40–96    the demo in three languages, Slovenian's plurals, the requests a page makes, writing a
 //             new t() in dev and translating it
-//   q96–112   the break's last four bars: the waterfall, @nuxtjs/i18n waiting for its catalog
-//   q112–136  the second drop: BENCHMARKS.md's numbers, one a phrase: over the wire, a text-heavy page, server time
+//   q96–112   the waterfall, @nuxtjs/i18n waiting for its catalog
+//   q112–136  BENCHMARKS.md's numbers, one a phrase: over the wire, a text-heavy page, server time
 //   q136–144  coming from @nuxtjs/i18n
-//   q144–     the end card, on the track's own ending
-// Music: the track's bars 0–23 (intro and main), 36–47 (the break's end and the second drop), 60– (its ending).
+//   q144–     the end card; the music fades out under it
+// Music: the track from its first downbeat, uncut.
 import { parts } from './parts.mjs'
 
 export default function trailer(api) {
-  api.tempo(122.009)
+  api.tempo(119.994)
   const { T, fx, js, css, html, mark, rise, layer, place, code, say, typed, wordmark, esc } = api
   const { browser, bake, build, network, plurals, catalogs, sweep, sweepFx, bars, migrate, endCard } = parts(api)
-  const flash = (q, from, d) => js.push(`tl.fromTo('#flash', { opacity: ${from} }, { opacity: 0, duration: ${d}, ease: 'power2.out', immediateRender: false }, ${T(q)})`)
 
   // q0–8: a few lines of the demo's index.vue, its t() calls lit: on screen from the first frame (the thumbnail).
   const vue = api.data.dev.source.split('\n')
@@ -30,18 +29,13 @@ export default function trailer(api) {
   // q16–32: the bake.
   bake(16, 32, { y: 140 })
   say(20, 32, '', 'each language gets its own scripts, its words written in.')
-  fx('whoosh', 16, 0.2)
 
-  // q32–40: the name, on the drop.
+  // q32–40: the name.
   wordmark(32, 40, 'Translations baked into your Nuxt app.')
-  flash(32, 0.35, 0.5)
-  fx('impact-bass-1', 32, 0.6)
-  fx('sparkle', 32.2, 0.22)
 
   // q40–56: the demo in English, Slovenian, German: the window rises with it.
-  browser(40, 56, { take: 'switch', after: 0.2, rate: 0.8, focus: [400, 208, 1] }, { land: true })
+  browser(40, 56, { take: 'switch', after: 0.2, rate: 0.78 }, { land: true })
   say(40, 56, '', 'One app. Every page in its own language.')
-  fx('whoosh-short', 40, 0.15)
 
   // q56–68: Slovenian's four plural forms, an apple at a time.
   const pl = { take: 'plurals', after: 0.9, rate: 1 }
@@ -52,13 +46,13 @@ export default function trailer(api) {
   // q68–76: what the Slovenian page loaded.
   const take = api.takes['tour-sl']
   const h = Math.round(1600 * take.viewport.height / take.viewport.width)
-  const net = browser(68, 76, { take: 'tour-sl', after: 0, rate: 0.22, focus: [400, 208, 1] }, { inner: network('sl', 1600, h) })
+  const net = browser(68, 76, { take: 'tour-sl', after: 0, rate: 0.22 }, { inner: network('sl', 1600, h) })
   rise(`#${net.lid} .devtools`, 68.5, { y: 380, d: 0.7 })
   say(68, 76, '', 'Its own words only. No catalog, no i18n library.')
 
   // q76–84: a new t() in index.vue, typed and saved: on the page at once (the dev server).
   const save = 80.6
-  const add = { take: 'dev-add', after: mark('dev-add', 'saved') - (T(save) - T(76)), rate: 1, focus: [300, 160, 1.35] }
+  const add = { take: 'dev-add', after: mark('dev-add', 'saved') - (T(save) - T(76)), rate: 1 }
   browser(76, 83.5, add)
   const newLine = '    <p>{{ t(\'Fresh from the oven.\') }}</p>'
   const ed = layer(76, 83.5, place(1060, 250, code('index.vue', [vue[14].slice(2), { html: `<span class="typing">${api.highlight(newLine.slice(2))}</span>` }, vue[15].slice(2)], { first: 15, lit: [16], w: 780, size: 28, cls: 'editor' })), 'top')
@@ -73,32 +67,28 @@ export default function trailer(api) {
   catalogs(83.5, 90, { x: 160, y: 190, w: 1600 })
   say(83.5, 90, '', 'And in every catalog, marked to translate.')
 
-  // q90–96: its Slovenian written into sl.json: the Slovenian page has it.
+  // q90–96: its Slovenian written into sl.json (a card over the page's lower half): the Slovenian page has it.
   const saved2 = 93.4
-  const tr = { take: 'dev-translate', after: mark('dev-translate', 'saved') - (T(saved2) - T(90)), rate: 1, focus: [300, 170, 1.3] }
-  browser(90, 96, tr, { x: 360, y: 250, w: 1200 })
+  const tr = { take: 'dev-translate', after: mark('dev-translate', 'saved') - (T(saved2) - T(90)), rate: 1 }
+  browser(90, 96, tr)
   const line = api.data.dev.catalogs.sl.split('\n').findIndex(l => l.includes('Fresh from the oven'))
-  const json = layer(90, 96, place(160, 46, code('i18n/locales/sl.json', [{ html: `  <span class="key">"Fresh from the oven."</span>: <span class="swap"><span class="old str"><span class="todo">"TODO_TRANSLATION: </span>Fresh from the oven."</span><span class="new str">"Sveže iz pečice."</span></span>,` }], { first: line + 1, lit: [line + 1], w: 1600, size: 32, cls: 'json' })), 'top')
-  rise(`#${json} .at`, 90, { y: -30 })
+  const json = layer(90, 96, place(260, 660, code('i18n/locales/sl.json', [{ html: `  <span class="key">"Fresh from the oven."</span>: <span class="swap"><span class="old str"><span class="todo">"TODO_TRANSLATION: </span>Fresh from the oven."</span><span class="new str">"Sveže iz pečice."</span></span>,` }], { first: line + 1, lit: [line + 1], w: 1400, size: 30, cls: 'json' })), 'top')
+  rise(`#${json} .at`, 90, { y: 30 })
   js.push(`tl.set('#${json} .old', { display: 'none' }, ${T(91.6)})`, `tl.set('#${json} .new', { display: 'inline' }, ${T(91.6)})`)
   typed(`#${json} .new`, 91.6, 0.8)
   fx('typing', 91.6, 0.15)
   fx('key-press', saved2, 0.3)
   say(90, 96, '', 'Translate it, and the page has it.')
 
-  // q96–112: the break: the waterfall, a playhead over the first 460 ms; the riser into the drop.
+  // q96–112: the waterfall, a playhead over the first 460 ms.
   sweep(96, 112, 97, 109, { gapAt: 109.6 })
   for (const [app, t] of sweepFx)
     api.fx(app === 'wordbake' ? 'ping' : 'pop', t / api.BEAT, app === 'wordbake' ? 0.3 : 0.25)
   say(96, 104, '', '@nuxtjs/i18n fetches a catalog before the page can hydrate.')
   say(104, 112, '', 'A wordbake page has its words already.')
-  fx('riser', 104, 0.22, 10.03 - (T(112) - T(104)))
 
   // q112–136: the numbers, a metric every two bars.
   bars(112, 136, [[112, 'wire'], [120, 'article'], [128, 'server']]) // hydration: the waterfall just showed it, as measured here
-  fx('impact-bass-2', 112, 0.45)
-  fx('whoosh-short', 120, 0.18)
-  fx('whoosh-short', 128, 0.18)
 
   // q136–144: from @nuxtjs/i18n.
   migrate(136, 144, { x: 360, y: 130, w: 1200 })
@@ -115,7 +105,7 @@ export default function trailer(api) {
   void esc
   void html
   return {
-    music: { title: 'Voxel Revolution', bpm: 122.009, beat0: 0.029, edit: [[0, 23], [36, 47], [60, null]] },
+    music: { title: 'Backbay Lounge', bpm: 119.994, beat0: 0.527, edit: [[0, null]], fadeOut: 3 },
     end: T(160) + 2.2,
   }
 }
