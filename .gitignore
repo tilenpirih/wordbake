@@ -17,3 +17,6 @@ bench/apps/*/.output
 bench/base/generated
 bench/.work
 *.tgz
+
+# The promo films (video/): recordings, renders, caches
+video/.work
