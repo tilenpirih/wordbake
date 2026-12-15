@@ -1,6 +1,6 @@
 # Working on wordbake
 
-How to run it, change it, try it in another project and publish it.
+How to run it, change it, try it in another project and release it.
 
 ## What's where
 
@@ -87,25 +87,18 @@ cd -   && pnpm add ../wordbake/wordbake-0.1.0.tgz
 The link is for working on both at once. The tarball is the test before publishing: if it works from the `.tgz`, it
 works from npm. `pnpm pack` leaves a real build in `dist/`; `pnpm stub` (or `pnpm dev`) puts the stub back.
 
-## Publishing to npm
-
-Once:
+## Releasing
 
 ```sh
-npm adduser        # an account on npmjs.com, or `npm login` if you have one
-```
-
-Each release:
-
-```sh
-pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e
-npm version minor          # 0.1.0 → 0.2.0 (patch: fixes, minor: features, major: breaking); commits and tags
-pnpm publish               # builds dist/ (prepack) and uploads it
+npm version minor          # 0.1.0 → 0.2.0 (patch: fixes, minor: features, major: breaking); commits and tags v0.2.0
 git push --follow-tags
 ```
 
-`pnpm publish --dry-run` lists what would go up: only `dist/`, `package.json`, the README and the license (`files` in
-package.json). Before 1.0, a minor version may break things; after it, only a major one should.
+The tag starts [CI](.github/workflows/ci.yml): the checks, then `npm publish` from GitHub Actions, with
+[provenance](https://docs.npmjs.com/generating-provenance-statements), then a GitHub release with notes from the
+commits since the last tag. No npm token is kept anywhere: npm trusts that one workflow (the package's settings on
+npmjs.com → Trusted publishing: `tilenpirih/wordbake`, `ci.yml`). Renaming the workflow file breaks that, so change it
+there too. If the tag doesn't match package.json's version, nothing is published.
 
-The name `wordbake` was free on npm when this was written. If it's taken by then, use a scope: `"name":
-"@your-npm-name/wordbake"`, and `pnpm publish --access public` the first time.
+`npm pack --dry-run` lists what would go up: only `dist/`, `package.json`, the README and the license (`files` in
+package.json). Before 1.0, a minor version may break things; after it, only a major one should.

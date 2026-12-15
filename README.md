@@ -1,5 +1,8 @@
 # wordbake
 
+[![npm](https://img.shields.io/npm/v/wordbake)](https://www.npmjs.com/package/wordbake)
+[![CI](https://github.com/tilenpirih/wordbake/actions/workflows/ci.yml/badge.svg)](https://github.com/tilenpirih/wordbake/actions/workflows/ci.yml)
+
 Translations for Nuxt, baked in when the app is built. A page loads its own language's words, and only the words its
 own scripts use. It loads no catalog, no other language and no i18n library: a translated app costs the browser about
 what the same app in one language does.
