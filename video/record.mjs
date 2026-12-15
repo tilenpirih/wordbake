@@ -306,7 +306,7 @@ function helpers(page) {
 const data = existsSync(`${WORK}data.json`) ? JSON.parse(readFileSync(`${WORK}data.json`, 'utf8')) : {}
 const save = () => writeFileSync(`${WORK}data.json`, JSON.stringify(data, null, 1))
 // eslint-disable-next-line no-control-regex
-const plain = s => s.replace(/\x1B\[[0-9;]*[A-Za-z]/g, '').replace(/\r/g, '')
+const plain = s => s.replace(/\x1B\[[0-9;]*[A-Z]/gi, '').replace(/\r/g, '')
 
 function build() {
   spawnSync('pnpm', ['stub'], { cwd: ROOT, env, stdio: 'ignore' })

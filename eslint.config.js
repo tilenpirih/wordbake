@@ -14,6 +14,10 @@ export default antfu(
     },
   },
   {
+    files: ['video/**'], // standalone node scripts: top-level await is how they run
+    rules: { 'antfu/no-top-level-await': 'off' },
+  },
+  {
     rules: {
       'style/semi': ['error', 'never'],
       'no-console': 'off',

@@ -131,7 +131,7 @@ function follow(a, b, { take: name, after = 0, rate = 1, zoom = [1, 1], lead = 0
   return `<div id="${sid}" class="view" style="width:${w}px;height:${h}px"><div class="cam" style="width:${pw}px;height:${ph}px"><video id="${id('v')}" src="clips/${basename(take.file)}" data-start="${t0}" data-duration="${(t1 - t0).toFixed(3)}" data-media-start="${after.toFixed(3)}" data-playback-rate="${rate}" muted playsinline></video></div></div>`
 }
 /** Seconds into a take of its mark `name`, plus `d`. */
-const mark = (take, name, d = 0) => {
+function mark(take, name, d = 0) {
   const t = takes[take]?.marks[name]
   if (t == null)
     throw new Error(`no mark ${name} in ${take}`)
@@ -165,8 +165,9 @@ function code(file, lines, { first = 1, lit = [], w = 1100, size = 30, cls = '',
   return `<div class="code ${cls}" style="width:${w}px;font-size:${size}px"><div class="tab"><span>${esc(file)}</span></div><div class="lines">${rows}</div></div>`
 }
 /** A terminal: a command and its output lines (html); each line its own id for a cut to time. */
-const terminal = (rows, { w = 1100, size = 28, cls = '', title = 'zsh' } = {}) =>
-  `<div class="term ${cls}" style="width:${w}px;font-size:${size}px"><div class="bar"><i></i><i></i><i></i><span data-layout-ignore>${esc(title)}</span></div><div class="out">${rows.map(([rid, h]) => `<div class="row" id="${rid}">${h}</div>`).join('')}</div></div>`
+function terminal(rows, { w = 1100, size = 28, cls = '', title = 'zsh' } = {}) {
+  return `<div class="term ${cls}" style="width:${w}px;font-size:${size}px"><div class="bar"><i></i><i></i><i></i><span data-layout-ignore>${esc(title)}</span></div><div class="out">${rows.map(([rid, h]) => `<div class="row" id="${rid}">${h}</div>`).join('')}</div></div>`
+}
 
 /** Lines appearing one after another, from beat q, `gap` beats apart (typed: the command's characters in steps). */
 function reveal(rows, q, gap = 0.5) {
@@ -224,8 +225,35 @@ const BENCH = {
 // ─── the composition ───
 
 const api = {
-  T, fx, on, id, esc, words, rise, layer, place, html, js, css, readAt, takes, data, waterfall, BENCH,
-  follow, mark, win, address, highlight, code, terminal, reveal, typed, type, say, wordmark,
+  T,
+  fx,
+  on,
+  id,
+  esc,
+  words,
+  rise,
+  layer,
+  place,
+  html,
+  js,
+  css,
+  readAt,
+  takes,
+  data,
+  waterfall,
+  BENCH,
+  follow,
+  mark,
+  win,
+  address,
+  highlight,
+  code,
+  terminal,
+  reveal,
+  typed,
+  type,
+  say,
+  wordmark,
   tempo: (bpm) => { BEAT = 60 / bpm },
   get BEAT() { return BEAT },
   /** A line of narration at beat q: its WAV laid in, and how long it lasts (s). */

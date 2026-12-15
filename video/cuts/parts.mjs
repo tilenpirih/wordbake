@@ -39,7 +39,8 @@ export function parts(api) {
         <div class="arrow a2">↓</div>
         ${Object.entries(copies).map(([code, c]) => `<div class="copy ${code}"><span class="lang">${code.toUpperCase()}</span><span class="path">${c.file.replace(/\/(sl|de)\//, '/<b>$1</b>/')}</span><span class="mono">${esc(c.snippet).replace(/&quot;(.+?)&quot;/, '<span class="baked">"$1"</span>')}</span></div>`).join('')}
       </div>`)
-    if (!still) rise(`#${lid} .src`, a, { y: 30 }) // still: on screen from a, as a first frame
+    if (!still)
+      rise(`#${lid} .src`, a, { y: 30 }) // still: on screen from a, as a first frame
     rise(`#${lid} .a1`, a + 2, { y: -20 })
     rise(`#${lid} .idl`, a + 2.5, { y: -20 })
     rise(`#${lid} .a2`, a + 4.5, { y: -20 })
@@ -112,8 +113,11 @@ export function parts(api) {
     files.forEach((_, i) => rise(`#${lid} .at:nth-child(${i + 1})`, a + i * 0.75, { y: 40 }))
     return lid
   }
-  const jsonLine = l => esc(l).replace(/(&quot;(?:\\.|[^&])*?&quot;)(:?)/g, (m, s, colon) => `<span class="${colon ? 'key' : 'str'}">${s}</span>${colon}`).replace(/TODO_TRANSLATION: /, '<span class="todo">TODO_TRANSLATION: </span>')
+  function jsonLine(l) {
+    return esc(l).replace(/(&quot;(?:\\.|[^&])*&quot;)(:?)/g, (m, s, colon) => `<span class="${colon ? 'key' : 'str'}">${s}</span>${colon}`).replace(/TODO_TRANSLATION: /, '<span class="todo">TODO_TRANSLATION: </span>')
+  }
 
+  const sweepFx = []
   /**
    * The waterfall: what page / in the 24th language requests before it hydrates, with @nuxtjs/i18n and with wordbake,
    * drawn as a playhead sweeps the first 460 ms from beat `s0` to `s1`; each app's hydration marked as the sweep
@@ -160,8 +164,6 @@ export function parts(api) {
     }
     return lid
   }
-  const sweepFx = []
-
   /**
    * BENCHMARKS.md's numbers as three bars (no translations, @nuxtjs/i18n, wordbake), one metric after another: each
    * [beat, key] the bars grow to the metric's values, its name above them.

@@ -29,8 +29,8 @@ export default async function explainer(api) {
   const W = { y: 110 }
 
   // ─── the idea ───
-  const l1 = await vo('This is wordbake: translations for Nuxt, baked into your app when it\'s built.')
-  const l2 = await vo('A page loads its own language\'s words, and nothing else.', 0.9)
+  await vo('This is wordbake: translations for Nuxt, baked into your app when it\'s built.')
+  await vo('A page loads its own language\'s words, and nothing else.', 0.9)
   wordmark(0.2, t - 0.3, 'Translations baked into your Nuxt app.')
   fx('sparkle', 0.3, 0.15)
 
@@ -43,7 +43,7 @@ export default async function explainer(api) {
 
   // ─── how it works ───
   const s3 = t
-  const l5 = await vo('With wordbake, you write your text in t(), in plain English. The English is the key.')
+  await vo('With wordbake, you write your text in t(), in plain English. The English is the key.')
   const l6 = await vo('When the app is built, every call is replaced by its words.')
   const l7 = await vo('Each language gets its own copy of the scripts that have words in them, with its words written in.')
   const l8 = await vo('Scripts without words, like Vue itself, are shared by every language.')
@@ -64,8 +64,8 @@ export default async function explainer(api) {
 
   // ─── the demo ───
   const s4 = t
-  const l10 = await vo('Here is the demo app, in English, Slovenian and German.')
-  const l11 = await vo('Switching the language loads the page again, in that language.', 0.7)
+  await vo('Here is the demo app, in English, Slovenian and German.')
+  await vo('Switching the language loads the page again, in that language.', 0.7)
   const l12 = await vo('Plurals follow each language\'s own rules. Slovenian has four forms: one, two, few, and other.', 0.7)
   const l13 = await vo('Links stay in the page\'s language.', 0.6)
   const l14 = await vo('And in the network panel: the Slovenian page loaded its scripts from the S L folder, and one shared chunk. There\'s no catalog, and no i18n library.', 1)
@@ -134,7 +134,7 @@ export default async function explainer(api) {
 
   // ─── moving over, and two limits ───
   const s7 = t
-  const l25 = await vo('Coming from @nuxtjs/i18n? Rename one key in your config. The options and the composables are the same: useI18n, $t, localePath, and the rest.')
+  await vo('Coming from @nuxtjs/i18n? Rename one key in your config. The options and the composables are the same: useI18n, $t, localePath, and the rest.')
   const l26 = await vo('Two things to know. Keys have to be string literals, so the build can see them. And switching language loads the page again.', 1)
   chapter(s7, t - 0.3, 'Moving over')
   migrate(s7, l26.at, { x: 360, y: 170, w: 1200 })
@@ -163,7 +163,6 @@ export default async function explainer(api) {
 .sharedrow .path { font: 500 27px 'JetBrains Mono', monospace; color: #b3a999; }
 .sharedrow .what { font-size: 30px; font-weight: 700; color: #e8e1d6; }
 `)
-  void l1, l2, l4, l5, l10, l11, l16
   return {
     music: { title: 'Airport Lounge', bpm: 60, beat0: 0, edit: [[0, null]], volume: 0.16, fadeOut: 3 },
     end: t + 6,
