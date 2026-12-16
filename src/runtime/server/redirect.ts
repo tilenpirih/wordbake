@@ -1,6 +1,6 @@
 import { defineEventHandler, sendRedirect, useRuntimeConfig } from '#imports'
 import { defaultLocale, detect, locales, strategy } from '#wordbake/server'
-import { pathIn, prefixOf, redirectTarget } from '../detect'
+import { pathIn, prefixOf, redirectTarget, requestLocale } from '../detect'
 import { boot, mayRedirect } from './plugin'
 import { requestPath, vary } from './utils'
 
@@ -35,7 +35,7 @@ export default defineEventHandler((event) => {
   if (mayRedirect(path))
     vary(event)
   // The app's own middleware may have chosen the visitor's language (event.context.locale) for a path without one.
-  const chosen = prefixOf(path, routing) ? found : { ...found, locale: event.context.locale ?? found.locale }
+  const chosen = prefixOf(path, routing) ? found : { ...found, locale: requestLocale(event.context, routing) ?? found.locale }
   const to = redirectTarget(path, chosen, routing, pathIn)
   if (to) {
     const query = event.path.includes('?') ? event.path.slice(event.path.indexOf('?')) : ''

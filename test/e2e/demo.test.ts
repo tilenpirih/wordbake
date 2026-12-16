@@ -56,6 +56,7 @@ describe('the language in the URL (prefix_except_default)', () => {
   it('links within the page\'s language, and tells search engines every language\'s URL', async () => {
     const sl = await (await get('/sl/how-it-works')).text()
     assert.match(sl, /<h1>Kako deluje/)
+    assert.match(sl, /Komponenta, napisana z Options API/, 'this.$t() in a component written with the Options API')
     assert.match(sl, /<a href="\/sl"[^>]*>\s*Domov/)
     assert.match(sl, /<link rel="alternate" hreflang="de" href="http:\/\/127\.0\.0\.1:3987\/de\/how-it-works"/)
     assert.match(sl, /<link rel="alternate" hreflang="x-default" href="http:\/\/127\.0\.0\.1:3987\/how-it-works"/)
@@ -81,6 +82,7 @@ describe('the language in the URL (prefix_except_default)', () => {
     const de = js(join(assets, 'de'))
     assert.ok(en.includes('Add an apple') && !en.includes('Dodaj jabolko') && !en.includes('Einen Apfel'))
     assert.ok(sl.includes('Dodaj jabolko') && !sl.includes('Add an apple') && !sl.includes('Einen Apfel'))
+    assert.ok(sl.includes('Komponenta, napisana z Options API') && !sl.includes('written with the Options API'))
     assert.ok(de.includes('Einen Apfel hinzufügen') && !de.includes('Dodaj jabolko'))
     assert.ok(![en, sl, de].some(code => code.includes('__WB_')), 'no placeholder left')
   })
@@ -95,6 +97,15 @@ describe('the language in the URL (prefix_except_default)', () => {
     assert.match(de.vary, /Cookie, Accept-Language/)
     assert.match((await hello({ 'accept-language': 'de', 'cookie': 'i18n_redirected=sl' })).message, /^Pozdrav s strežnika/)
     assert.match((await hello({})).message, /^Hello from the server/)
+  })
+
+  it('lets the app choose the visitor\'s language (event.context.locale, from a middleware), and ignores one it doesn\'t have', async () => {
+    const hello = async (path: string) => ((await (await get(path, { 'accept-language': 'de' })).json()) as { message: string }).message
+    assert.match(await hello('/api/hello?lang=sl'), /^Pozdrav s strežnika/)
+    assert.match(await hello('/api/hello?lang=en_US'), /^Hallo vom Server/, 'not a locale: the browser\'s language')
+    const home = await get('/?lang=sl', { 'accept': 'text/html', 'accept-language': 'de' })
+    assert.equal(home.status, 302)
+    assert.equal(home.headers.get('location'), '/sl?lang=sl')
   })
 
   it('has the demo\'s catalogs up to date (wordbake extract --check)', () => {

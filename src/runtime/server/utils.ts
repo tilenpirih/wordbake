@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { catalogs, defaultLocale, fallbacks, locales, strategy } from '#wordbake/server'
+import { requestLocale } from '../detect'
 import { formatCall, link } from '../format'
 
 // t() for server code (API routes, emails, jobs): the catalogs, looked up when called, in the language of the request
@@ -57,11 +58,11 @@ export function t(key: string, params?: Record<string, unknown> | number, count?
   const locale = getLocale()
   const all = catalogs()
   const raw = (k: string) => [locale, ...(fallbacks[locale] ?? [])].map(c => usable(all[c]?.[k])).find(Boolean)
-  return formatCall(link(raw(key) ?? key, raw), params, count, locale)
+  return formatCall(link(raw(key) ?? key, raw), params, count, locales.find(l => l.code === locale)?.language ?? locale)
 }
 
 /** @nuxtjs/i18n's: a t() for `event`'s language (any server code's t() already answers in it). */
 export async function useTranslation(event?: H3Event) {
-  const locale = event?.context.locale as string | undefined
+  const locale = event && requestLocale(event.context, { locales })
   return (key: string, params?: Record<string, unknown> | number, count?: number) => locale ? withLocale(locale, () => t(key, params, count)) : t(key, params, count)
 }

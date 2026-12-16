@@ -17,7 +17,7 @@ pnpm dev         # http://localhost:3000
   all three catalogs, in `sl.json` and `de.json` as `TODO_TRANSLATION: Something new`, and the page shows the English
   until you translate it.
 - **Tidy the catalogs.** Remove that line again and run `pnpm extract`: keys nothing uses any more are taken out.
-  `pnpm extract --check` fails while anything is untranslated, for CI.
+  `pnpm extract --check` fails while the catalogs are out of date, for CI.
 - **See the production build.** In dev every language is in the scripts. Build it and serve it:
 
   ```sh
@@ -39,11 +39,13 @@ pnpm dev         # http://localhost:3000
 | `app/utils/status.ts` | `t()` in a plain function |
 | `app/app.vue` | `<NuxtLinkLocale>`, and `useLocaleHead()` for hreflang and the canonical URL |
 | `app/components/LanguageSwitcher.vue` | `useI18n()`: `locale`, `locales`, `setLocale` |
+| `app/components/OptionsApiNote.vue` | `this.$t()` in a component written with the Options API |
 | `server/api/hello.get.ts` | `t()` and `getLocale()` on the server |
+| `server/middleware/locale.ts` | the app choosing the visitor's language (`?lang=sl`): `event.context.locale` |
 | `i18n/locales/*.json` | the catalogs |
 
 `nuxt.config.ts` also has the other ways to render it, which the e2e tests build: `pnpm exec nuxi build --envName
 no-prefix` (the language in a cookie), `pnpm exec nuxi generate --envName static` (every page written ahead of time),
-`--envName prefix` (the same with every language prefixed, / only a redirect) and `--envName spa` (`ssr: false`). Each builds into its own `.output-<name>`.
+`--envName prefix` (the same with every language prefixed, / only a redirect, under `/base/`) and `--envName spa` (`ssr: false`). Each builds into its own `.output-<name>`.
 
 Changes to the package itself (`../src`) show up here too: see [DEVELOPING.md](../DEVELOPING.md).

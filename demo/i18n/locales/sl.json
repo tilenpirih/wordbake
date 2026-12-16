@@ -1,4 +1,5 @@
 {
+  "A component written with the Options API translates with this.$t() too.": "Komponenta, napisana z Options API, prav tako prevaja s this.$t().",
   "A sentence with a link in it": "Stavek s povezavo",
   "Add an apple": "Dodaj jabolko",
   "After the build, the ids in the browser's scripts become the words: in place for the default language, in a copy per language for the others, of only the scripts that have words in them.": "Po gradnji id-ji v skriptah brskalnika postanejo besede: za privzeti jezik kar na mestu, za ostale v kopiji za vsak jezik, in to samo skript, v katerih so besede.",

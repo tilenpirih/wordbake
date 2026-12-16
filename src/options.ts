@@ -94,14 +94,13 @@ export interface Resolved {
 export const TODO = 'TODO_TRANSLATION: '
 export const isTranslated = (value: unknown): value is string => typeof value === 'string' && value !== '' && !value.startsWith(TODO)
 
-function nameOf(code: string) {
+/** The language's name in itself (`Slovenščina`), or undefined for a tag Intl doesn't know. */
+function nameOf(tag: string) {
   try {
-    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
-    return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+    const name = new Intl.DisplayNames([tag], { type: 'language', fallback: 'none' }).of(tag)
+    return name && name.charAt(0).toLocaleUpperCase(tag) + name.slice(1)
   }
-  catch {
-    return code
-  }
+  catch {}
 }
 
 function dirOf(language: string): 'ltr' | 'rtl' {
@@ -118,10 +117,22 @@ function dirOf(language: string): 'ltr' | 'rtl' {
 export function resolveOptions(options: ModuleOptions = {}): Resolved {
   const locales = (options.locales?.length ? options.locales : ['en']).map((l): Locale => {
     const o = typeof l === 'string' ? { code: l } : l
+    // The code goes in URLs, route names, a cookie and a file name; the language to Intl, which throws on a bad one.
+    if (typeof o.code !== 'string' || !/^[\w-]+$/.test(o.code))
+      throw new Error(`wordbake: the locale code ${JSON.stringify(o.code)} should be letters, digits, - and _ only (de, pt-br)`)
     const language = o.language ?? o.code
-    return { code: o.code, name: o.name ?? nameOf(o.code), language, dir: o.dir ?? dirOf(language) }
+    try {
+      Intl.getCanonicalLocales(language)
+    }
+    catch {
+      throw new Error(`wordbake: "${language}" isn't a BCP 47 language tag: give locale ${o.code} one, { code: ${JSON.stringify(o.code)}, language: 'en-US' }`)
+    }
+    return { code: o.code, name: o.name ?? nameOf(o.code) ?? nameOf(language) ?? o.code, language, dir: o.dir ?? dirOf(language) }
   })
   const codes = locales.map(l => l.code)
+  const twice = codes.find((c, i) => codes.indexOf(c) !== i)
+  if (twice)
+    throw new Error(`wordbake: the locale ${twice} is listed twice`)
   const defaultLocale = options.defaultLocale ?? codes[0]!
   const known = (what: string, code: string | undefined) => {
     if (code !== undefined && !codes.includes(code))

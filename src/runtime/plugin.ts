@@ -1,7 +1,7 @@
 import { bundleLocale } from 'virtual:wordbake-data'
 import { defineNuxtPlugin, useHead, useRequestEvent, useRouter, useRuntimeConfig, useState } from '#app'
 import { defaultLocale, detect, locales, strategy } from '#build/wordbake.options.mjs'
-import { detectLocale, localeFromPath } from './detect'
+import { detectLocale, localeFromPath, requestLocale } from './detect'
 import { $d, $n, $rt, $t, $te, $tm, __t, __te, __tm, __tr, getLocaleCookie, setBrowserLocale, setLocaleCookie, useI18n } from './index'
 import { $getRouteBaseName, $localePath, $switchLocalePath } from './routing'
 
@@ -18,7 +18,7 @@ export default defineNuxtPlugin({
   setup(nuxtApp) {
     const state = useState('wordbake:locale', () => {
       if (import.meta.server)
-        return localeFromPath(nuxtApp.ssrContext!.url, routing) ?? useRequestEvent()?.context.locale ?? defaultLocale
+        return localeFromPath(nuxtApp.ssrContext!.url, routing) ?? requestLocale(useRequestEvent()?.context ?? {}, routing) ?? defaultLocale
       const base = useRuntimeConfig().app.baseURL
       const path = location.pathname.startsWith(base) ? `/${location.pathname.slice(base.length)}` : location.pathname
       return localeFromPath(path, routing) ?? detectLocale(document.cookie, navigator.languages.join(','), routing).locale
@@ -57,6 +57,7 @@ export default defineNuxtPlugin({
     Object.assign(nuxtApp.vueApp.config.globalProperties, { __t, __tr, __te, __tm, $t, $te, $tm, $rt, $d, $n, $localePath, $switchLocalePath, $getRouteBaseName })
     const current = locales.find(l => l.code === locale)
     useHead({ htmlAttrs: { lang: current?.language ?? locale, dir: current?.dir ?? 'ltr' } })
-    return { provide: { i18n: useI18n() } }
+    // With what the build turns nuxtApp.$i18n.t('…') into: nuxtApp.$i18n.__t('<id>').
+    return { provide: { i18n: { ...useI18n(), __t, __te, __tm } } }
   },
 })

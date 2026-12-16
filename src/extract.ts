@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { flatten, isTranslated, nest, readCatalogs, readJson, serializeCatalog, TODO } from './options.ts'
 import { linkedKeys } from './runtime/format.ts'
-import { DYNAMIC, I18N_BLOCK, parseBlock, parseRawBlock, scannable, unescape } from './transform.ts'
+import { I18N_BLOCK, parseBlock, parseRawBlock, scan } from './transform.ts'
 
 // `wordbake extract`: every key the code uses, in the catalogs (<dir>/<code>.json), and nothing else.
 //
@@ -17,12 +17,6 @@ import { DYNAMIC, I18N_BLOCK, parseBlock, parseRawBlock, scannable, unescape } f
 
 const SKIP = new Set(['node_modules', 'dist', '.output', '.nuxt', '.git', '.data', '.cache'])
 const EXTENSIONS = new Set(['.vue', '.ts', '.js', '.mjs', '.mts', '.tsx', '.jsx'])
-const LITERAL = String.raw`\(\s*(['"])((?:\\.|(?!\2).)*?)\2`
-const OWN = new RegExp(String.raw`(?<![\w$.])(?:\$i18n\.)?(\$t|t)${LITERAL}`, 'g')
-const KEPT = new RegExp(String.raw`(?<![\w$.])(?:\$i18n\.)?(\$te|te)${LITERAL}`, 'g')
-const TREES = new RegExp(String.raw`(?<![\w$.])(?:\$i18n\.)?(\$tm|tm)${LITERAL}`, 'g')
-const SHARED = new RegExp(String.raw`(?<![\w$.])(tg)${LITERAL}`, 'g')
-const KEYPATH = /(?<![:\w-])keypath\s*=\s*(['"])((?:\\.|(?!\1).)*?)\1/g
 
 export interface Change { file: string, content: string }
 export interface Report {
@@ -56,8 +50,6 @@ export function sourceFiles(dirs: string[]) {
   return [...new Set(found)].sort()
 }
 
-const keysOf = (source: string, regex: RegExp, group: number) => [...source.matchAll(regex)].map(m => unescape(m[group]!))
-
 /** A block as extract writes it: languages in order, laid out as it was (nested or flat), keys sorted, two spaces. */
 function serializeBlock(block: Record<string, Record<string, string>>, raw: Record<string, Json>, codes: string[]) {
   const sorted = Object.fromEntries(codes.map(code => [code, nest(block[code] ?? {}, raw[code] ?? {}, ...Object.values(raw))]))
@@ -79,13 +71,14 @@ export function extract(roots: string[], dirs: string[], options: Resolved): Rep
 
   for (const file of sourceFiles(dirs)) {
     const source = readFileSync(file, 'utf8')
-    const scan = scannable(source)
-    if (DYNAMIC.test(scan))
+    const { calls, keypaths } = scan(source, file.endsWith('.vue'))
+    if (calls.some(c => c.key === undefined))
       report.warnings.push(`${relative(root, file)}: t() with a key that isn't a string literal can't be extracted`)
-    const own = keysOf(scan, OWN, 3)
-    const shared = [...keysOf(scan, SHARED, 3), ...(file.endsWith('.vue') ? keysOf(scan, KEYPATH, 2) : [])]
-    keysOf(scan, KEPT, 3).forEach(k => kept.add(k))
-    keysOf(scan, TREES, 3).forEach(k => trees.add(k))
+    const keys = (name: string) => calls.filter(c => c.name === name && c.key !== undefined).map(c => c.key!)
+    const own = keys('t')
+    const shared = keypaths.map(k => k.key)
+    keys('te').forEach(k => kept.add(k))
+    keys('tm').forEach(k => trees.add(k))
     const block = file.endsWith('.vue') ? parseBlock(source, file) : null
     if (!block) {
       [...own, ...shared].forEach(k => inCatalog.add(k))
@@ -96,9 +89,13 @@ export function extract(roots: string[], dirs: string[], options: Resolved): Rep
     own.filter(k => !mine.has(k)).forEach(k => inCatalog.add(k))
     shared.forEach(k => inCatalog.add(k))
     const tidy = Object.fromEntries(codes.map(code => [code, Object.fromEntries([...mine].map(k => [k, value(code, k, block[code]?.[k])]))]))
-    const next = mine.size
-      ? source.replace(I18N_BLOCK, m => serializeBlock(tidy, parseRawBlock(source, file)!, codes).trimEnd() + m.slice(m.trimEnd().length))
-      : source.replace(I18N_BLOCK, '').replace(/\n{3,}/g, '\n\n')
+    // One block with every language, where the first one was (a block per language, locale="de", becomes one too).
+    let first = !!mine.size
+    const next = source.replace(I18N_BLOCK, (m) => {
+      const written = first ? serializeBlock(tidy, parseRawBlock(source, file)!, codes).trimEnd() + m.slice(m.trimEnd().length) : ''
+      first = false
+      return written
+    }).replace(/\n+$/, '\n')
     if (next !== source)
       report.changes.push({ file, content: next })
     for (const code of codes)

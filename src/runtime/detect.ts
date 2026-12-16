@@ -50,6 +50,15 @@ export function detectLocale(cookieHeader: string | null | undefined, acceptLang
   return { cookie, browser, locale: cookie ?? browser ?? o.detect.fallbackLocale ?? o.defaultLocale }
 }
 
+/**
+ * A request's language as the app chose it (`event.context.locale`, set in a server middleware) if it's one of ours,
+ * else as the server found it (the URL's, else the visitor's). A value from a query or a header can be anything.
+ */
+export function requestLocale(context: Record<string, any>, o: Pick<Routing, 'locales'>): string | undefined {
+  const chosen = context.locale
+  return typeof chosen === 'string' && o.locales.some(l => l.code === chosen) ? chosen : context.wordbake?.url ?? context.wordbake?.locale
+}
+
 /** The language a path's prefix names (`/de/about` → de), or undefined: no prefix, or none for its strategy. */
 export function prefixOf(path: string, o: Routing): string | undefined {
   const seg = path.split(/[/?#]/)[1] ?? ''

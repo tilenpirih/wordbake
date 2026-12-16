@@ -24,7 +24,8 @@ const PLACEHOLDER = /\{'([^']*)'\}|\{(\w+)\}/g
  */
 export function format(text: string, params: Record<string, unknown> | unknown[] | null | undefined, count: number | null | undefined, locale: string) {
   if (text.includes('|')) {
-    const forms = text.split('|')
+    // Not a | in a literal, {'|'}.
+    const forms = text.split(/\|(?![^']*'\})/)
     text = forms[pluralIndex(locale, count ?? 1, forms.length)]!.trim()
   }
   if (!text.includes('{'))

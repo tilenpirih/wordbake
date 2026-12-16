@@ -13,5 +13,6 @@ useHead({ title: () => t('How it works') })
     </ol>
     <p>{{ t('Switching language reloads the page, which then loads the other language\'s scripts.') }}</p>
     <p>{{ t('Questions? Write to hello{\'@\'}example.com.') }}</p>
+    <options-api-note />
   </section>
 </template>

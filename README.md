@@ -103,8 +103,10 @@ export const useBasketStore = defineStore('basket', {
 })
 ```
 
-The key has to be a string literal, written in the call: that's what the build can see and replace. See
-[Limitations](#limitations) for keys known only at run time.
+The key has to be a string literal, written in the call: that's what the build can see and replace. `` t(`Hi`) ``
+without `${}` is one too; `t('status.' + s)` isn't, and the build warns about it. See [Limitations](#limitations)
+for keys known only at run time. A `t('…')` in a comment, in a string, or as text in a template (`<p>Write t('…')
+here</p>`) is left as it is.
 
 ### Values and plurals
 
@@ -115,8 +117,10 @@ The key has to be a string literal, written in the call: that's what the build c
 | `t('{count} file \| {count} files', 3)` | 3 files (`{count}` and `{n}` take the count) |
 | `t('{n} new \| {n} new', { n: 2 }, 2)` | 2 new (params and a count) |
 | `t('Write to hello{\'@\'}example.com')` | Write to hello@example.com (`{'…'}` is a literal) |
+| `t("Pricing {'\|'} Acme")` | Pricing \| Acme (a `\|` that isn't a plural form) |
 
-Plural forms are separated by `|` and picked by the language's own rules (`Intl.PluralRules`). English has two forms
+Plural forms are separated by `|` and picked by the language's own rules (`Intl.PluralRules`, for the locale's
+`language`). English has two forms
 (one, other), Slovenian four (one, two, few, other), Polish three. A translation lists as many forms as its language
 has, in that order:
 
@@ -179,8 +183,11 @@ of the app has "Empty" the adjective.
 </i18n>
 ```
 
-`useI18n()` returns the same `t`, so code written for vue-i18n (`const { t } = useI18n()`) keeps working, and so does
-`$t` in templates.
+A block can also hold one language, as vue-i18n allows: `<i18n lang="json" locale="de">{ "Empty": "Leeren" }</i18n>`,
+one block per language. `wordbake extract` joins them into one.
+
+`useI18n()` returns the same `t`, so code written for vue-i18n (`const { t } = useI18n()`) keeps working, and so do
+`$t` in templates and `this.$t()` in a component written with the Options API.
 
 ## Languages in the URL
 
@@ -334,7 +341,7 @@ nested, each key where it was (a new one where the other languages have it).
 
 ```sh
 npx wordbake extract           # update the catalogs
-npx wordbake extract --check   # in CI: fail if they're out of date or anything is untranslated
+npx wordbake extract --check   # in CI: fail if they're out of date (what's untranslated is counted, not failed)
 ```
 
 It also tidies `<i18n>` blocks: a key a component has in its block stays there, with every language listed.
@@ -480,8 +487,8 @@ message compiler, no catalog to fetch and no lookup.
   scripts.
 - **Only your project's files are transformed** (and its layers'), not packages in `node_modules`.
 - **`t`, `te` and `tm` are taken by name.** Any call `t('…')` with a literal in your project's code is taken as a
-  translation (`$i18n.t('…')` too; another method like `i18n.t('…')` isn't). Don't name another function `t`, `te` or
-  `tm`.
+  translation (`$t('…')`, `this.$t('…')`, `$i18n.t('…')` and `nuxtApp.$i18n.t('…')` too; another object's method,
+  like `i18n.t('…')`, isn't). Don't name another function `t`, `te` or `tm`.
 - **It turns on Nitro's `experimental.asyncContext`**, so a `useHead()` getter evaluated after the render still knows
   the request's language.
 
@@ -497,9 +504,10 @@ own language's words anyway).
 |---|---|
 | `const { t, te, tm, rt, d, n, locale } = useI18n()` | the same, or just `t()` |
 | `$t`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n` | the same |
+| `this.$t('…')` (Options API), `nuxtApp.$i18n.t('…')` | the same |
 | `t('key', { n })`, `t('key', count)`, linked messages | the same |
 | `<i18n-t keypath="…">` | the same, with a literal `keypath` |
-| `<i18n>` blocks | the same (JSON) |
+| `<i18n>` blocks | the same (JSON; one with every language, or one per `locale`) |
 | `useLocalePath`, `useLocaleRoute`, `useSwitchLocalePath`, `useRouteBaseName` | the same |
 | `<NuxtLinkLocale>`, `<SwitchLocalePathLink>`, `useLocaleHead` | the same |
 | `setLocale(code)`, `locale.value = code` | the same, and it loads the page in that language |

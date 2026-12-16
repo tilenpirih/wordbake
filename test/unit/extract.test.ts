@@ -80,3 +80,23 @@ it('keeps a nested catalog nested, and keeps what te(), tm() and linked messages
     home: { badge: 'TODO_TRANSLATION: home.badge', title: 'Dobrodošli v @:brand' },
   })
 })
+
+it('keeps what the code uses wherever it is written, takes no part of a key for a key, and joins a block per language into one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wordbake-more-'))
+  after(() => rmSync(dir, { recursive: true, force: true }))
+  const put = (file: string, content: string) => {
+    mkdirSync(dirname(join(dir, file)), { recursive: true })
+    writeFileSync(join(dir, file), content)
+  }
+  // `image/*` isn't a comment: the translation of what comes after it isn't dropped.
+  put('app/components/Upload.vue', `<template>\n  <input accept="image/*">\n  <p>{{ t('Drop a picture') }}</p>\n  <p>Write t('Not a key') here.</p>\n</template>\n\n<style>\n/* the picker */\n</style>\n`)
+  put('app/components/Legacy.vue', `<script>\nexport default { computed: { label() { return this.$t('From the options API') } } }\n</script>\n`)
+  put('app/utils/status.ts', `export const statusLabel = (s: string) => t('status.' + s)\n`)
+  put('app/components/Door.vue', `<template>{{ t('Close') }}</template>\n\n<i18n locale="en">\n{ "Close": "Close" }\n</i18n>\n\n<i18n locale="sl">\n{ "Close": "Zapri vrata" }\n</i18n>\n`)
+  put('i18n/locales/sl.json', JSON.stringify({ 'Drop a picture': 'Spusti sliko' }))
+  const report = extract([dir], [join(dir, 'app')], options)
+  assert.deepEqual(report.warnings, ['app/utils/status.ts: t() with a key that isn\'t a string literal can\'t be extracted'])
+  const out = Object.fromEntries(report.changes.map(c => [c.file.slice(dir.length + 1), c.content]))
+  assert.deepEqual(JSON.parse(out['i18n/locales/sl.json']!), { 'Drop a picture': 'Spusti sliko', 'From the options API': 'TODO_TRANSLATION: From the options API' })
+  assert.equal(out['app/components/Door.vue'], `<template>{{ t('Close') }}</template>\n\n<i18n lang="json">\n{\n  "en": {\n    "Close": "Close"\n  },\n  "sl": {\n    "Close": "Zapri vrata"\n  }\n}\n</i18n>\n`)
+})

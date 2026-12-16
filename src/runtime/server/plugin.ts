@@ -1,7 +1,7 @@
 import type { NitroApp } from 'nitropack/types'
 import { defineNitroPlugin, useEvent, useRuntimeConfig } from '#imports'
 import { defaultLocale, detect, locales, localized, strategy } from '#wordbake/server'
-import { detectLocale, localeFromPath, pathIn, prefixOf, redirectTarget } from '../detect'
+import { detectLocale, localeFromPath, pathIn, prefixOf, redirectTarget, requestLocale } from '../detect'
 import { requestPath, vary } from './utils'
 
 // Each request's language, and a page in another language than the default loading its scripts from that language's
@@ -34,7 +34,7 @@ export default defineNitroPlugin((nitroApp: NitroApp) => {
   ;(globalThis as any)[Symbol.for('wordbake:event')] = () => useEvent()
   ;(globalThis as any)[Symbol.for('wordbake:locale')] = () => {
     try {
-      return useEvent().context.locale as string | undefined
+      return requestLocale(useEvent().context, routing)
     }
     catch {
       return undefined
@@ -50,7 +50,7 @@ export default defineNitroPlugin((nitroApp: NitroApp) => {
 
   nitroApp.hooks.hook('render:html', (html, { event }) => {
     const path = requestPath(event, app.baseURL)
-    const locale = localeFromPath(path, routing) ?? event.context.locale ?? defaultLocale
+    const locale = localeFromPath(path, routing) ?? requestLocale(event.context, routing) ?? defaultLocale
     const shell = html.bodyAppend.join('').includes('data-ssr="false"')
     const ahead = import.meta.prerender
 

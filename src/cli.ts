@@ -18,16 +18,19 @@ const HELP = `wordbake extract [--check] [--cwd <dir>]
 
 const args = process.argv.slice(2)
 const [command] = args
-if (command !== 'extract') {
+const at = args.indexOf('--cwd')
+const help = !command || args.some(a => ['help', '--help', '-h'].includes(a))
+if (help || command !== 'extract' || (at >= 0 && !args[at + 1])) {
   console.log(HELP)
-  process.exit(command && !['help', '--help', '-h'].includes(command) ? 1 : 0)
+  process.exit(help ? 0 : 1)
 }
 const check = args.includes('--check')
-const at = args.indexOf('--cwd')
 const cwd = resolve(at >= 0 ? args[at + 1]! : '.')
 
 const config = await loadNuxtConfig({ cwd })
-const options = resolveOptions((config as { wordbake?: object }).wordbake)
+// The options as the module gets them: nuxt.config's `wordbake`, under those given in `modules: [['wordbake', {…}]]`.
+const inline = config.modules.find((m): m is [string, object] => Array.isArray(m) && m[0] === 'wordbake')?.[1]
+const options = resolveOptions({ ...(config as { wordbake?: object }).wordbake, ...inline })
 const root = config.rootDir
 const roots = config._layers.map(l => l.config.rootDir)
 const dirs = [config.srcDir, config.serverDir, join(root, 'shared'), join(root, 'layers')]

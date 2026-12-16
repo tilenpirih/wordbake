@@ -39,6 +39,9 @@ export function currentLocale(): string {
 
 const languageOf = (code: string) => locales.find(l => l.code === code)?.language ?? code
 
+/** The language being rendered as a BCP 47 tag (`sl-SI`), for Intl: plural rules, numbers, dates. */
+export const currentLanguage = () => languageOf(currentLocale())
+
 function text(id: string, locale: string) {
   if (SPECIALIZED)
     return id
@@ -48,7 +51,7 @@ function text(id: string, locale: string) {
 
 export function __t(id: string, a?: unknown, b?: unknown): string {
   const locale = currentLocale()
-  return formatCall(text(id, locale), a, b, locale)
+  return formatCall(text(id, locale), a, b, languageOf(locale))
 }
 
 /** The message as written, placeholders and plural forms and all, for <i18n-t>. */
@@ -79,7 +82,7 @@ export type Params = Record<string, unknown>
  * this function itself only ever sees a key known at run time, which reads as itself.
  */
 export function t(key: string, params?: Params | number, count?: number): string {
-  return formatCall(key, params, count, currentLocale())
+  return formatCall(key, params, count, currentLanguage())
 }
 
 /** The same as t(), as vue-i18n names it in templates and plain .ts. */
@@ -99,7 +102,7 @@ export const $tm = tm
 
 /** A message you already have (one of tm()'s), formatted as t() formats its own. */
 export function rt(message: string, params?: Params | number, count?: number): string {
-  return formatCall(message, params, count, currentLocale())
+  return formatCall(message, params, count, currentLanguage())
 }
 export const $rt = rt
 

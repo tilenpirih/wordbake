@@ -4,7 +4,7 @@ import { flatten, nest, resolveOptions } from '../../src/options.ts'
 import { detectLocale, localeFromPath, pathIn, redirectTarget } from '../../src/runtime/detect.ts'
 import { formatCall, link } from '../../src/runtime/format.ts'
 import { specialize } from '../../src/specialize.ts'
-import { transform } from '../../src/transform.ts'
+import { scan, transform } from '../../src/transform.ts'
 
 const catalogs = {
   codes: ['en', 'sl'],
@@ -12,15 +12,15 @@ const catalogs = {
   shared: { en: { Close: 'Close', Hi: 'Hi' }, sl: { Close: 'Zapri', Hi: 'TODO_TRANSLATION: Hi' } },
 }
 
-it('builds t() into an id per message: a component\'s own translation first, the catalogs for tg() and <i18n-t>', () => {
+it('builds t() into an id per message: a component\'s own translation first, the catalogs for <i18n-t>', () => {
   const sfc = `<script setup lang="ts">
 // t('in a comment') isn't a key
 const a = t('Close')
 </script>
 
 <template>
-  <b>{{ tg('Close') }} {{ t('It\\'s {n}', { n: 1 }) }}</b>
-  <i18n-t keypath="Hi" tag="span" />
+  <b>{{ t('It\\'s {n}', { n: 1 }) }}</b>
+  <i18n-t keypath="Close" tag="span" />
 </template>
 
 <i18n lang="json">
@@ -28,14 +28,14 @@ const a = t('Close')
 </i18n>
 `
   const out = transform(sfc, '/x/Door.vue', catalogs, false)!
-  assert.deepEqual(Object.values(out.messages), [['Close', 'Zapri vrata'], ['Close', 'Zapri'], ['It\'s {n}', 'It\'s {n}'], ['Hi', 'Hi']])
+  assert.deepEqual(Object.values(out.messages), [['Close', 'Zapri vrata'], ['It\'s {n}', 'It\'s {n}'], ['Close', 'Zapri']])
   assert.deepEqual(out.missing, ['It\'s {n}'])
   assert.ok(!out.code.includes('<i18n lang'), 'the block is gone')
   assert.ok(out.code.includes(`// t('in a comment')`), 'comments are left alone')
   assert.match(out.code, /<script setup lang="ts">\nimport \{ __t, __te, __tm, __tr \} from '#wordbake\/runtime'\n/)
   assert.match(out.code, /:keypath="__tr\('__WB_[0-9a-f]{10}__'\)"/)
   assert.match(out.code, /__t\('__WB_[0-9a-f]{10}__', \{ n: 1 \}\)/)
-  assert.ok(!/(?<![\w$])(?:t|tg)\('(?!in a comment)/.test(out.code), 'no t() left')
+  assert.ok(!/(?<![\w$])t\('(?!in a comment)/.test(out.code), 'no t() left')
 })
 
 it('registers the messages on the server and in dev; a plain .ts file gets the imports at its top', () => {
@@ -44,6 +44,63 @@ it('registers the messages on the server and in dev; a plain .ts file gets the i
   assert.equal(transform('const t = 1\n', '/x/b.ts', catalogs, true), null)
   // A template-only component gets a <script setup> for the import.
   assert.match(transform(`<template>{{ t('Hi') }}</template>\n`, '/x/C.vue', catalogs, true)!.code, /^<script setup>\nimport/)
+})
+
+it('finds t() only in code: not in comments, strings, regexes, a template\'s text, <style> or an HTML comment', () => {
+  const found = (source: string, file = '/x/C.vue') => scan(source, file.endsWith('.vue')).calls.map(c => c.key)
+  // A /* in a string or an attribute isn't a comment: what follows it is still found.
+  assert.deepEqual(found(`<template>\n<input accept="image/*">\n<p>{{ t('A') }}</p>\n</template>\n<style>\n/* x */\n</style>\n`), ['A'])
+  assert.deepEqual(found(`const g = import.meta.glob('./*.json')\nconst a = t('A')\n/** doc */`, '/x/a.ts'), ['A'])
+  assert.deepEqual(found(`const u = \`\${base}//x\`; const a = t('A')`, '/x/a.ts'), ['A'])
+  assert.deepEqual(found(`const r = /'/g; const s = a / b; const x = t('A') // t('no')\n/* t('no') */`, '/x/a.ts'), ['A'])
+  assert.deepEqual(found(`const s = "use t('no') here"; const n = \`a \${t('A')} \${\`b \${t('B')}\`} t('no')\``, '/x/a.ts'), ['A', 'B'])
+  // In a template, only {{ }} and directives are code.
+  assert.deepEqual(found(`<template>
+  <p title="t('no')" :aria-label="t('A')" @click="say(t('B'))">Write t('no') <!-- {{ t('no') }} --> {{ ok ? t('C') : 'see t("no")' }}</p>
+  <comp v-slot:item="{ x }" v-bind:title="t('D')" />
+</template>
+<script setup>
+const e = t('E')
+</script>
+<style>
+.a::after { content: "t('no')" }
+</style>
+`), ['A', 'B', 'C', 'D', 'E'])
+  // pug has no {{ }}: all of it is code.
+  assert.deepEqual(found(`<template lang="pug">\np= t('A')\n</template>\n`), ['A'])
+  // Written as text in a template, it stays text: nothing to replace, nothing to break.
+  assert.equal(transform(`<template><p>Call t('Hi') in your code.</p></template>\n`, '/x/C.vue', catalogs, false), null)
+  assert.equal(transform(`const s = "use t('Hi') here"\n`, '/x/a.ts', catalogs, false), null)
+})
+
+it('takes this.$t(), $i18n.t() and nuxtApp.$i18n.t() as t(), and only a key written alone as one', () => {
+  const out = (source: string) => transform(source, '/x/a.ts', catalogs, false)?.code.split('\n').slice(1).join('\n').replace(/__WB_\w+__/g, 'ID')
+  assert.equal(out(`this.$t('Hi', { n }); vm.$te('Hi'); $i18n.t('Hi'); nuxtApp.$i18n.t('Hi'); useNuxtApp().$i18n.tm('Hi')`), `this.__t('ID', { n }); vm.__te('ID'); __t('ID'); nuxtApp.$i18n.__t('ID'); useNuxtApp().$i18n.__tm('ID')`)
+  // Another object's t() isn't ours.
+  assert.equal(out(`i18n.t('Hi'); this.t('Hi'); obj.te('Hi')`), undefined)
+  assert.equal(out('t(`Hi`)'), `__t('ID')`)
+  // A key that's only known at run time is left alone (and warned about), not cut short: 'status.' isn't a key.
+  const keys = (source: string) => scan(source, false).calls.map(c => c.key)
+  assert.deepEqual(keys(`t('status.' + s); t(\`a\${b}\`); t(key); t('ok', { n }); t(\n  'ok'\n)`), [undefined, undefined, undefined, 'ok', 'ok'])
+  assert.equal(out(`t('status.' + s)`), undefined)
+})
+
+it('reads a component\'s <i18n> blocks: every language in one, or one per language with locale=""', () => {
+  const sfc = `<template>{{ t('Close') }} {{ t('Open') }}</template>
+<i18n locale="sl">
+{ "Close": "Zapri vrata" }
+</i18n>
+<i18n lang="json" locale="en">
+{ "Close": "Close" }
+</i18n>
+<i18n>
+{ "sl": { "Open": "Odpri vrata" } }
+</i18n>
+`
+  const out = transform(sfc, '/x/Door.vue', catalogs, false)!
+  assert.deepEqual(Object.values(out.messages), [['Close', 'Zapri vrata'], ['Open', 'Odpri vrata']])
+  assert.ok(!out.code.includes('<i18n'), 'every block is gone')
+  assert.throws(() => transform(`<template>{{ t('A') }}</template>\n<i18n lang="yaml">\nen:\n  A: A\n</i18n>\n`, '/x/Y.vue', catalogs, false), /yaml; wordbake reads JSON blocks/)
 })
 
 it('takes the default language\'s text from its catalog when it differs from the key, and falls back to it', () => {
@@ -78,6 +135,8 @@ it('formats as vue-i18n does: {name}, {\'@\'}, plural forms with {count} by the 
   assert.deepEqual([1, 2, 3, 5, 101, 0].map(n => formatCall(sl, n, undefined, 'sl')), ['1 datoteka', '2 datoteki', '3 datoteke', '5 datotek', '101 datoteka', '0 datotek'])
   assert.equal(formatCall('a | b', undefined, undefined, 'en'), 'a', 'no count reads as one')
   assert.equal(formatCall('{missing}', {}, undefined, 'en'), '{missing}')
+  assert.equal(formatCall(`Home {'|'} Site`, undefined, undefined, 'en'), 'Home | Site', 'a | in a literal isn\'t a plural form')
+  assert.equal(formatCall(`{n} item {'|'} list | {n} items {'|'} list`, 2, undefined, 'en'), '2 items | list')
 })
 
 it('resolves the options: codes or objects, names and directions from Intl, the first one the default', () => {
@@ -92,6 +151,12 @@ it('resolves the options: codes or objects, names and directions from Intl, the 
   assert.equal(o.strategy, 'prefix_except_default')
   assert.equal(o.detect.cookieKey, 'i18n_redirected')
   assert.throws(() => resolveOptions({ locales: ['en'], defaultLocale: 'sl' }), /isn't one of the locales/)
+  // What Intl would throw on at run time, said when the app is built.
+  assert.throws(() => resolveOptions({ locales: ['en', 'en_US'] }), /"en_US" isn't a BCP 47 language tag/)
+  assert.throws(() => resolveOptions({ locales: ['en', 'de', 'en'] }), /en is listed twice/)
+  assert.throws(() => resolveOptions({ locales: ['en', 'de/at'] }), /letters, digits/)
+  // A code Intl doesn't know is named by its language.
+  assert.deepEqual(resolveOptions({ locales: [{ code: 'en_US', language: 'en-US' }, { code: 'cn', language: 'zh-CN' }] }).locales.map(l => l.name), ['American English', '中文（中国）'])
 })
 
 it('falls back as vue-i18n does: the language, its base language, the fallbacks given, then the default', () => {

@@ -6,7 +6,7 @@ import { dirname, join, relative } from 'node:path'
 import { addComponent, addImports, addPlugin, addServerHandler, addServerImports, addServerPlugin, addTemplate, addTypeTemplate, addVitePlugin, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { flatten, readCatalogs, readJson, resolveOptions, serializeCatalog, TODO } from './options.ts'
 import { specialize } from './specialize.ts'
-import { DYNAMIC, registration, registrationId, RUNTIME, scannable, transform } from './transform.ts'
+import { registration, registrationId, RUNTIME, scan, transform } from './transform.ts'
 
 export type { DetectBrowserLanguage, LocaleOption, ModuleOptions, Strategy } from './options.ts'
 
@@ -112,6 +112,13 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         `    'i18n:beforeLocaleSwitch': (ctx: { oldLocale: string, newLocale: string, initialSetup: boolean, context: import('#app').NuxtApp }) => void | Promise<void>`,
         `  }`,
         `}`,
+        // What the plugin puts on globalProperties, for the Options API's this.$t().
+        `declare module 'vue' {`,
+        `  interface ComponentCustomProperties {`,
+        ...['$t', '$te', '$tm', '$rt', '$d', '$n'].map(n => `    ${n}: typeof import(${JSON.stringify(resolve('./runtime/index'))}).${n}`),
+        ...['$localePath', '$switchLocalePath', '$getRouteBaseName'].map(n => `    ${n}: typeof import(${JSON.stringify(resolve('./runtime/routing'))}).${n}`),
+        `  }`,
+        `}`,
         `export {}`,
       ].join('\n'),
     })
@@ -125,9 +132,10 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     addPlugin(resolve('./runtime/plugin'))
 
     // A route per language, as @nuxtjs/i18n names them: /de/about is `about___de`. Real routes, so everything Nuxt
-    // does by path (its 404s, payloads, prerendering, route rules) sees the page.
+    // does by path (its 404s, payloads, prerendering, route rules) sees the page. Once every module has added its own
+    // pages (pages:extend), whatever their order in `modules`.
     if (prefixed.length) {
-      nuxt.hook('pages:extend', (pages) => {
+      nuxt.hook('pages:resolved', (pages) => {
         const prefix = (code: string, path: string) => `/${code}${path === '/' ? '' : path}`
         const localize = (page: NuxtPage, code: string, add: boolean, suffix: string, top: boolean): NuxtPage => ({
           ...page,
@@ -201,7 +209,9 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const registrations = new Map<string, string>()
     const warned = new Set<string>()
     const buildDir = `${nuxt.options.buildDir}/`
-    const inProject = (id: string) => /\.(?:vue|[cm]?[jt]s|[jt]sx)$/.test(id) && !id.startsWith(buildDir) && !id.startsWith(runtimeDir)
+    // A file of the project's, as it's written: not a part of one (`X.vue?vue&type=script`, compiled already), nor
+    // one imported as something else (`?raw`).
+    const inProject = (id: string) => /\.(?:vue|[cm]?[jt]s|[jt]sx)$/.test(id) && !id.includes('?') && !id.startsWith(buildDir) && !id.startsWith(runtimeDir)
       && roots.some(r => id.startsWith(`${r.replace(/\/$/, '')}/`) && !id.slice(r.length).includes('/node_modules/'))
     let serve = false
     const transformer: VitePlugin = {
@@ -238,7 +248,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           return
         if (serve)
           catalogFiles.forEach(f => this.addWatchFile(f))
-        if (!warned.has(id) && DYNAMIC.test(scannable(code))) {
+        if (!warned.has(id) && scan(code, id.endsWith('.vue')).calls.some(c => c.key === undefined)) {
           warned.add(id)
           this.warn(`${relative(root, id)}: t() with a key that isn't a string literal shows that key untranslated in production`)
         }

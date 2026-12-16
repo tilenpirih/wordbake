@@ -1,4 +1,5 @@
 {
+  "A component written with the Options API translates with this.$t() too.": "Auch eine mit der Options API geschriebene Komponente übersetzt mit this.$t().",
   "A sentence with a link in it": "Ein Satz mit einem Link darin",
   "Add an apple": "Einen Apfel hinzufügen",
   "After the build, the ids in the browser's scripts become the words: in place for the default language, in a copy per language for the others, of only the scripts that have words in them.": "Nach dem Build werden die IDs in den Skripten des Browsers zu den Wörtern: an Ort und Stelle für die Standardsprache, für die anderen in einer Kopie je Sprache, und zwar nur von den Skripten, die Wörter enthalten.",

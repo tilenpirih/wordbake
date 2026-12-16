@@ -1,4 +1,5 @@
 {
+  "A component written with the Options API translates with this.$t() too.": "A component written with the Options API translates with this.$t() too.",
   "A sentence with a link in it": "A sentence with a link in it",
   "Add an apple": "Add an apple",
   "After the build, the ids in the browser's scripts become the words: in place for the default language, in a copy per language for the others, of only the scripts that have words in them.": "After the build, the ids in the browser's scripts become the words: in place for the default language, in a copy per language for the others, of only the scripts that have words in them.",
