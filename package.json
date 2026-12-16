@@ -1,7 +1,7 @@
 {
   "name": "wordbake",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packageManager": "pnpm@12.6.0",
   "description": "Translations baked into your Nuxt app when it's built: a page loads its own language's words and nothing else.",
   "author": "Tilen Pirih",
