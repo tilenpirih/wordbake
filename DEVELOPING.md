@@ -91,14 +91,17 @@ works from npm. `pnpm pack` leaves a real build in `dist/`; `pnpm stub` (or `pnp
 
 ## Releasing
 
+First a section for the version in [CHANGELOG.md](CHANGELOG.md), `## 0.2.0`, for the people who use the package:
+what might need a change on their side, what's new, what's fixed. Commit it, then:
+
 ```sh
 npm version minor          # 0.1.0 → 0.2.0 (patch: fixes, minor: features, major: breaking); commits and tags v0.2.0
 git push --follow-tags
 ```
 
 The tag starts [CI](.github/workflows/ci.yml): the checks, then `npm publish` from GitHub Actions, with
-[provenance](https://docs.npmjs.com/generating-provenance-statements), then a GitHub release with notes from the
-commits since the last tag. No npm token is kept anywhere: npm trusts that one workflow (the package's settings on
+[provenance](https://docs.npmjs.com/generating-provenance-statements), then a GitHub release with the version's section
+of CHANGELOG.md as its notes. No npm token is kept anywhere: npm trusts that one workflow (the package's settings on
 npmjs.com → Trusted publishing: `tilenpirih/wordbake`, `ci.yml`). Renaming the workflow file breaks that, so change it
 there too. If the tag doesn't match package.json's version, nothing is published.
 

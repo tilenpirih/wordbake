@@ -43,7 +43,7 @@ The cost is the last line: each language gets its own copy of the scripts that h
 - [How it works](#how-it-works)
 - [Limitations](#limitations)
 - [Coming from @nuxtjs/i18n](#coming-from-nuxtjsi18n)
-- [Benchmarks](BENCHMARKS.md) · [Working on wordbake](DEVELOPING.md) · [The demo](demo/)
+- [Benchmarks](BENCHMARKS.md) · [Changelog](CHANGELOG.md) · [Working on wordbake](DEVELOPING.md) · [The demo](demo/)
 
 ## Install
 
