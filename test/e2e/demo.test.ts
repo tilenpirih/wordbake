@@ -108,8 +108,8 @@ describe('the language in the URL (prefix_except_default)', () => {
     assert.equal(home.headers.get('location'), '/sl?lang=sl')
   })
 
-  it('has the demo\'s catalogs up to date (wordbake extract --check)', () => {
-    execFileSync('pnpm', ['exec', 'wordbake', 'extract', '--check'], { cwd: demo, stdio: 'pipe' })
+  it('has the demo\'s catalogs up to date and translated (wordbake extract --check --strict)', () => {
+    execFileSync('pnpm', ['exec', 'wordbake', 'extract', '--check', '--strict'], { cwd: demo, stdio: 'pipe' })
   })
 })
 

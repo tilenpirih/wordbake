@@ -17,7 +17,8 @@ pnpm dev         # http://localhost:3000
   all three catalogs, in `sl.json` and `de.json` as `TODO_TRANSLATION: Something new`, and the page shows the English
   until you translate it.
 - **Tidy the catalogs.** Remove that line again and run `pnpm extract`: keys nothing uses any more are taken out.
-  `pnpm extract --check` fails while the catalogs are out of date, for CI.
+  `pnpm extract --check` fails while the catalogs are out of date, for CI; with `--strict` also while anything is
+  untranslated.
 - **See the production build.** In dev every language is in the scripts. Build it and serve it:
 
   ```sh

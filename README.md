@@ -167,7 +167,8 @@ component in a slot:
 
 A component can carry its own translations in an `<i18n>` block. Its `t()` calls look there first, then in the
 catalogs. That's for the odd word that means something else in one place: "Empty" the verb on a button where the rest
-of the app has "Empty" the adjective.
+of the app has "Empty" the adjective. It isn't for size: wherever a word is kept, a page's scripts carry only the words
+they use, so every new key goes to the catalogs.
 
 ```vue
 <template>
@@ -341,7 +342,8 @@ nested, each key where it was (a new one where the other languages have it).
 
 ```sh
 npx wordbake extract           # update the catalogs
-npx wordbake extract --check   # in CI: fail if they're out of date (what's untranslated is counted, not failed)
+npx wordbake extract --check            # in CI: fail if they're out of date (what's untranslated is counted)
+npx wordbake extract --check --strict   # and if anything is left to translate
 ```
 
 It also tidies `<i18n>` blocks: a key a component has in its block stays there, with every language listed.

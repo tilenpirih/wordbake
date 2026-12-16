@@ -6,13 +6,14 @@ import { loadNuxtConfig } from '@nuxt/kit'
 import { extract } from './extract.ts'
 import { resolveOptions } from './options.ts'
 
-const HELP = `wordbake extract [--check] [--cwd <dir>]
+const HELP = `wordbake extract [--check] [--strict] [--cwd <dir>]
 
   Puts every key the code uses (t('…'), $t('…'), <i18n-t keypath="…">) into the catalogs, <dir>/<code>.json as
   nuxt.config's wordbake.dir says (i18n/locales by default), and drops the ones nothing uses any more. A new key's
   value is the key itself in the default language and "TODO_TRANSLATION: <key>" in the others, to translate there.
 
   --check   write nothing; exit 1 if anything would change (for CI)
+  --strict  exit 1 too if anything is left to translate (a TODO_TRANSLATION value, a key not in the catalogs yet)
   --cwd     the Nuxt project (default: this folder)
 `
 
@@ -25,6 +26,7 @@ if (help || command !== 'extract' || (at >= 0 && !args[at + 1])) {
   process.exit(help ? 0 : 1)
 }
 const check = args.includes('--check')
+const strict = args.includes('--strict')
 const cwd = resolve(at >= 0 ? args[at + 1]! : '.')
 
 const config = await loadNuxtConfig({ cwd })
@@ -51,3 +53,5 @@ if (check && report.changes.length) {
   console.log('Run wordbake extract.')
   process.exit(1)
 }
+if (strict && todo.length)
+  process.exit(1)
