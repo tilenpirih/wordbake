@@ -133,6 +133,9 @@ it('formats as vue-i18n does: {name}, {\'@\'}, plural forms with {count} by the 
   assert.equal(formatCall('{count} file | {count} files', { count: '1,000' }, 1000, 'en'), '1,000 files')
   const sl = '{count} datoteka | {count} datoteki | {count} datoteke | {count} datotek'
   assert.deepEqual([1, 2, 3, 5, 101, 0].map(n => formatCall(sl, n, undefined, 'sl')), ['1 datoteka', '2 datoteki', '3 datoteke', '5 datotek', '101 datoteka', '0 datotek'])
+  const apples = 'no apples | one apple | {count} apples'
+  assert.deepEqual([0, 1, 2].map(n => formatCall(apples, n, undefined, 'en')), ['no apples', 'one apple', '2 apples'], 'vue-i18n\'s zero form')
+  assert.deepEqual([0, 1, 2, 5].map(n => formatCall(`nič | ${sl}`, n, undefined, 'sl')), ['nič', '1 datoteka', '2 datoteki', '5 datotek'], 'a zero form in any language')
   assert.equal(formatCall('a | b', undefined, undefined, 'en'), 'a', 'no count reads as one')
   assert.equal(formatCall('{missing}', {}, undefined, 'en'), '{missing}')
   assert.equal(formatCall(`Home {'|'} Site`, undefined, undefined, 'en'), 'Home | Site', 'a | in a literal isn\'t a plural form')

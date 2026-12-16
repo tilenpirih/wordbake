@@ -4,7 +4,10 @@
 const rules = new Map<string, { select: (n: number) => string, order: string[] }>()
 const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
 
-/** Which of `forms` forms `count` takes; a message with fewer forms than the language has uses its last one for the rest. */
+/**
+ * Which of `forms` forms `count` takes; a message with fewer forms than the language has uses its last one for the rest.
+ * One form more than the language has is vue-i18n's `no apples | one apple | {count} apples`: the first is for 0.
+ */
 export function pluralIndex(locale: string, count: number, forms: number) {
   let rule = rules.get(locale)
   if (!rule) {
@@ -13,7 +16,10 @@ export function pluralIndex(locale: string, count: number, forms: number) {
     rule = { select: n => intl.select(n), order: CATEGORIES.filter(c => have.includes(c)) }
     rules.set(locale, rule)
   }
-  return Math.min(Math.max(rule.order.indexOf(rule.select(Math.abs(count))), 0), forms - 1)
+  const zero = forms === rule.order.length + 1 ? 1 : 0
+  if (zero && count === 0)
+    return 0
+  return zero + Math.min(Math.max(rule.order.indexOf(rule.select(Math.abs(count))), 0), forms - 1 - zero)
 }
 
 const PLACEHOLDER = /\{'([^']*)'\}|\{(\w+)\}/g

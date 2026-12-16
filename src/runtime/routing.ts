@@ -1,7 +1,7 @@
 import type { ComputedRef } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw, RouteLocationResolved } from 'vue-router'
 import { computed } from 'vue'
-import { useCookie, useRequestHeader, useRequestURL, useRoute, useRouter, useRuntimeConfig } from '#app'
+import { useCookie, useRequestHeaders, useRequestURL, useRoute, useRouter, useRuntimeConfig } from '#app'
 import { baseUrl, defaultLocale, detect, locales, strategy } from '#build/wordbake.options.mjs'
 import { detectLocale, pathIn } from './detect'
 import { currentLocale } from './index'
@@ -46,7 +46,8 @@ export const useSetI18nParams = () => (_params: Record<string, unknown>) => {}
 
 /** The first of the browser's languages this app has, or null (from Accept-Language on the server). */
 export function useBrowserLocale(): string | null {
-  const header = import.meta.server ? useRequestHeader('accept-language') : navigator.languages.join(',')
+  // useRequestHeaders: useRequestHeader is only in #app from Nuxt 4.6
+  const header = import.meta.server ? useRequestHeaders(['accept-language'])['accept-language'] : navigator.languages.join(',')
   return detectLocale('', header, routing).browser ?? null
 }
 

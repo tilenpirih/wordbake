@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- `nuxi build` failed on Nuxt 4.0 to 4.5 with `"useRequestHeader" is not exported by "nuxt/dist/app/index.js"`.
+- vue-i18n's `no apples | one apple | {count} apples` picked the wrong form for every count. A message with one form
+  more than its language has now takes the first for 0, as vue-i18n does. Messages that worked before are unchanged:
+  that last form was never reached.
+
 ## 0.2.0
 
 ### Might need a change on your side

@@ -128,6 +128,8 @@ has, in that order:
 { "{count} apple | {count} apples": "{count} jabolko | {count} jabolki | {count} jabolka | {count} jabolk" }
 ```
 
+One form more than that puts a form for 0 first, as vue-i18n's `no apples | one apple | {count} apples` does.
+
 Keys can also be ids, `t('home.title')`, with the default language's catalog giving the text, nested or not:
 `{ "home": { "title": "Welcome" } }` is `home.title`, as in vue-i18n. Text as the key is the easier way: the code
 reads as the page does, and a missing translation shows the default language, not an id.
