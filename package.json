@@ -27,7 +27,7 @@
   },
   "main": "./dist/module.mjs",
   "bin": {
-    "wordbake": "./dist/cli.mjs"
+    "wordbake": "dist/cli.mjs"
   },
   "files": [
     "dist"
