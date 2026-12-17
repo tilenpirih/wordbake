@@ -495,7 +495,7 @@ message compiler, no catalog to fetch and no lookup.
 - **The inline script of a page written ahead of time** needs `script-src 'unsafe-inline'` (or its hash) under a
   Content Security Policy.
 - **More files on disk.** Every language gets a copy of each chunk with words in it. In the benchmark's app with 24
-  languages, the client folder is 4.6 MB, against 0.6 MB with @nuxtjs/i18n (see [the benchmarks](BENCHMARKS.md)).
+  languages, the client folder is 4.7 MB, against 0.6 MB with @nuxtjs/i18n (see [the benchmarks](BENCHMARKS.md)).
   A visitor still downloads one copy, but switching languages downloads that language's copies.
 - **The message format is vue-i18n's, without custom modifiers or a custom message compiler**: `{name}`, `{'@'}`
   literals, `|` plurals by the language's rules, linked messages with `upper`, `lower` and `capitalize`. Messages that
