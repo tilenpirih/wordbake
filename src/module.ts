@@ -334,6 +334,12 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     nuxt.hook('nitro:config', (nitro) => {
       // useEvent() during a request: the server's t() answers in the asker's language.
       nitro.experimental = { ...nitro.experimental, asyncContext: true } as typeof nitro.experimental
+      // Bundled with the server, not imported from node_modules: Node can't resolve `#wordbake/server`, only Nitro can.
+      // Nuxt hands Nitro only build.transpile's strings, not the pattern above, so in dev an installed wordbake was left
+      // external. A function: Nitro ranks a RegExp or a path by its length, and Nuxt's node_modules pattern can win.
+      // (Typed by hand: Nuxt's fallback type for Nitro's config hasn't `externals`.)
+      const externals = (nitro as typeof nitro & { externals?: { inline?: unknown[] } }).externals ??= {}
+      externals.inline = [...(externals.inline ?? []), (id: string) => id.startsWith(runtimeDir)]
       nitro.virtual = {
         ...nitro.virtual,
         '#wordbake/server': () => {

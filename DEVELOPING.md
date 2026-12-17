@@ -19,7 +19,8 @@ src/              the package
 demo/             a Nuxt app that uses the package from this folder
 test/unit/        the transform, the format, detection, extract (plain node, fast)
 test/e2e/         builds the demo in each rendering mode and checks what it serves (static.test.ts in Chromium),
-                  and runs it in nuxi dev (dev.test.ts)
+                  runs it in nuxi dev (dev.test.ts), and the packed package in an app's node_modules, as npm installs
+                  it, in dev and built (installed.test.ts: the demo links this folder, which hides what differs)
 bench/            the benchmark (bench/README.md), its results in bench/results/
 dist/             what the build makes, and what npm gets (not in git)
 ```
@@ -65,7 +66,8 @@ some: a copy of each for sl, de".
 
 ```sh
 pnpm test         # unit tests, a few seconds
-pnpm test:e2e     # builds the demo four ways and checks what each serves, then runs it in nuxi dev, ~25 seconds;
+pnpm test:e2e     # builds the demo four ways and checks what each serves, runs it in nuxi dev, then the packed
+                  # package installed in an app, ~40 seconds;
                   # the static and SPA pages open in Chromium (playwright's, /usr/bin/chromium or CHROMIUM=…;
                   # skipped without one)
 pnpm lint         # pnpm lint:fix fixes what it can

@@ -390,6 +390,18 @@ hydrates.
 **Dates and numbers**: `$d` and `$n` (or `Intl` with `useI18n().locale`) know every language and cost nothing to
 download.
 
+**A library that learns a language from a bare import** (`import 'dayjs/locale/de'`, which dayjs-nuxt's `locales`
+writes): Nitro's production build drops an import that binds nothing, unless its module is in `moduleSideEffects`.
+The server then renders the default language where the browser renders the page's, and hydration complains. List
+them:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  nitro: { moduleSideEffects: ['dayjs/locale/'] },
+})
+```
+
 A library whose components call vue-i18n's `useI18n()` themselves needs vue-i18n, which wordbake isn't.
 
 ## Options

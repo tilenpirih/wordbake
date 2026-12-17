@@ -17,6 +17,8 @@ bench/apps/*/.output
 bench/base/generated
 bench/.work
 *.tgz
+# The packed package installed in an app (test/e2e/installed.test.ts)
+test/.installed
 
 # The promo films (video/): recordings, renders, caches
 video/.work

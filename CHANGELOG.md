@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.2
+
+### Fixed
+
+- `nuxi dev` answered every request with `Package import specifier "#wordbake/server" is not defined` when wordbake
+  was installed from npm (every version so far). Nuxt passes only the text entries of `build.transpile` on to Nitro,
+  not the pattern wordbake puts there, so dev left wordbake's server code in node_modules, where Node can't resolve
+  `#wordbake/server`. Built apps were fine. If you worked around it with `nitro.externals.inline`, you can remove that.
+
+### Docs
+
+- A library that learns a language from a bare import (`import 'dayjs/locale/de'`) needs it in
+  `nitro.moduleSideEffects`, or the built server renders the default language (README, "Other libraries' words").
+
 ## 0.2.1
 
 ### Fixed
