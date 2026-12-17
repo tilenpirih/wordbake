@@ -1,7 +1,9 @@
-// node bench/generate.mjs <languages>: the app the benchmark builds three ways, written into bench/.work/.
+// node bench/generate.mjs <languages>: the app the benchmark builds four ways, written into bench/.work/.
 //
 //   .work/base    a Nuxt layer: 6 pages of 10 components each (60 in all, some on two pages), every text through t()
 //   .work/plain   the same app with the English written in: no translations at all, the control
+//   .work/micro   base for nuxt-i18n-micro: tc() for plurals, and its catalogs split as its docs say, the nav's words in
+//                 locales/<code>.json and each page's (its components' too) in locales/pages/<route>/<code>.json
 //   .work/locales/<code>.json   the catalogs, and .work/codes.json, the languages
 //
 // The text is made up but sized like an app's: 13 texts a component (sentences of 2–12 words, a few with a value, a
@@ -58,6 +60,30 @@ function translate(text, code, index) {
     const word = part.replace(/[aeioucszn]/g, c => ACCENTS[c][(index + c.charCodeAt(0)) % ACCENTS[c].length])
     return i++ % 2 ? `${word}${code}` : word
   }).join('')
+}
+
+// A catalog of these keys, `nest`ed by their dots (a07.s1.p2) or not (the keys are English sentences).
+function catalog(keys, text, nest = false) {
+  const out = {}
+  for (const key of keys) {
+    const path = nest ? key.split('.') : [key]
+    path.slice(0, -1).reduce((n, p) => (n[p] ??= {}), out)[path.at(-1)] = text(key)
+  }
+  return out
+}
+const json = value => `${JSON.stringify(value, null, 2)}\n`
+
+// nuxt-i18n-micro's layout, as its docs set it up: the words every page has in locales/<code>.json, each page's own (its
+// components' too) in locales/pages/<route>/<code>.json. A component's words are in every page it's on.
+function microLocales(codes, root, pages, say, nest) {
+  const dir = join(WORK, 'micro/locales')
+  for (const [route] of pages)
+    mkdirSync(join(dir, 'pages', route), { recursive: true })
+  for (const code of codes) {
+    writeFileSync(join(dir, `${code}.json`), json(catalog(root, say(code), nest)))
+    for (const [route, keys] of pages)
+      writeFileSync(join(dir, 'pages', route, `${code}.json`), json(catalog(new Set(keys), say(code), nest)))
+  }
 }
 
 export function generate(count) {
@@ -129,7 +155,7 @@ ${lines.map(l => `    <p>${l}</p>`).join('\n')}
   </section>
 </template>
 `
-    return { name, tag, i18n, plain }
+    return { name, tag, i18n, plain, keys: [title, ...lines, named, valued, plural, linked, link, row] }
   }
 
   const components = Array.from({ length: COMPONENTS }, (_, c) => component(c))
@@ -155,6 +181,8 @@ ${body}
 `
     return {
       file: p ? `p${p}.vue` : 'index.vue',
+      route: p ? `p${p}` : 'index',
+      keys: [heading, intro, title, ...[...own, ...shared].flatMap(c => c.keys)],
       i18n: page(`const { t } = useI18n()\nuseHead({ title: () => t('${title}') })`, `{{ t('${heading}') }}`, `{{ t('${intro}') }}`),
       plain: page(`useHead({ title: '${title}' })`, heading, intro),
     }
@@ -170,22 +198,27 @@ ${nav.map(n => `      <nuxt-link to="${n.to}">${text(n.text)}</nuxt-link>`).join
 </template>
 `
 
-  for (const [variant, text] of [['base', t => `{{ t('${t}') }}`], ['plain', t => t]]) {
+  // nuxt-i18n-micro's t() takes no count: its plurals go through tc().
+  const tc = vue => vue.replace('const { t } = useI18n()', 'const { t, tc } = useI18n()').replace(/t\(('[^']*'), \{ count: props\.n \}, props\.n\)/, 'tc($1, props.n)')
+  for (const variant of ['base', 'plain', 'micro']) {
+    const plain = variant === 'plain'
+    const text = plain ? t => t : t => `{{ t('${t}') }}`
     const dir = join(WORK, variant)
     mkdirSync(join(dir, 'app/components'), { recursive: true })
     mkdirSync(join(dir, 'app/pages'), { recursive: true })
     writeFileSync(join(dir, 'nuxt.config.ts'), 'export default defineNuxtConfig({})\n')
-    writeFileSync(join(dir, 'app/app.vue'), variant === 'base' ? app(text).replace('<template>', '<script setup lang="ts">\nconst { t } = useI18n()\n</script>\n\n<template>') : app(text))
+    writeFileSync(join(dir, 'app/app.vue'), plain ? app(text) : app(text).replace('<template>', '<script setup lang="ts">\nconst { t } = useI18n()\n</script>\n\n<template>'))
     for (const c of components)
-      writeFileSync(join(dir, `app/components/${c.name}.vue`), variant === 'base' ? c.i18n : c.plain)
+      writeFileSync(join(dir, `app/components/${c.name}.vue`), plain ? c.plain : variant === 'micro' ? tc(c.i18n) : c.i18n)
     for (const p of pages)
-      writeFileSync(join(dir, `app/pages/${p.file}`), variant === 'base' ? p.i18n : p.plain)
+      writeFileSync(join(dir, `app/pages/${p.file}`), plain ? p.plain : p.i18n)
   }
+  const index = new Map(keys.map((k, i) => [k, i]))
+  const say = code => k => translate(k, code, index.get(k))
   mkdirSync(join(WORK, 'locales'), { recursive: true })
-  for (const code of codes) {
-    const catalog = Object.fromEntries(keys.map((k, i) => [k, translate(k, code, i)]))
-    writeFileSync(join(WORK, 'locales', `${code}.json`), `${JSON.stringify(catalog, null, 2)}\n`)
-  }
+  for (const code of codes)
+    writeFileSync(join(WORK, 'locales', `${code}.json`), json(catalog(keys, say(code))))
+  microLocales(codes, nav.map(n => n.text), pages.map(p => [p.route, p.keys]), say)
   writeFileSync(join(WORK, 'codes.json'), JSON.stringify(codes))
   return { codes, keys: keys.length }
 }
@@ -222,13 +255,13 @@ export function generateContent(count) {
 
   const english = Object.fromEntries(keys)
   const page = (head, body) => `<script setup lang="ts">\n${head}\n</script>\n\n<template>\n  <main>\n${body.join('\n')}\n  </main>\n</template>\n`
-  for (const variant of ['base', 'plain']) {
-    const say = variant === 'base' ? k => `{{ t('${k}') }}` : k => english[k]
-    const head = variant === 'base' ? k => `const { t } = useI18n()\nuseHead({ title: () => t('${k}') })` : k => `useHead({ title: '${english[k]}' })`
+  for (const variant of ['base', 'plain', 'micro']) {
+    const say = variant !== 'plain' ? k => `{{ t('${k}') }}` : k => english[k]
+    const head = variant !== 'plain' ? k => `const { t } = useI18n()\nuseHead({ title: () => t('${k}') })` : k => `useHead({ title: '${english[k]}' })`
     const dir = join(WORK, variant)
     mkdirSync(join(dir, 'app/pages/news'), { recursive: true })
     writeFileSync(join(dir, 'nuxt.config.ts'), 'export default defineNuxtConfig({})\n')
-    writeFileSync(join(dir, 'app/app.vue'), `${variant === 'base' ? '<script setup lang="ts">\nconst { t } = useI18n()\n</script>\n\n' : ''}<template>
+    writeFileSync(join(dir, 'app/app.vue'), `${variant !== 'plain' ? '<script setup lang="ts">\nconst { t } = useI18n()\n</script>\n\n' : ''}<template>
   <div>
     <header><nuxt-link to="/">${say(site)}</nuxt-link></header>
     <nuxt-page />
@@ -250,16 +283,15 @@ export function generateContent(count) {
       ]))
     }
   }
+  const index = new Map(keys.map(([key], i) => [key, i]))
+  const say = code => key => translate(english[key], code, index.get(key))
   mkdirSync(join(WORK, 'locales'), { recursive: true })
-  for (const code of codes) {
-    const catalog = {}
-    keys.forEach(([key, text], i) => {
-      const path = key.split('.')
-      const node = path.slice(0, -1).reduce((n, p) => (n[p] ??= {}), catalog)
-      node[path.at(-1)] = translate(text, code, i)
-    })
-    writeFileSync(join(WORK, 'locales', `${code}.json`), `${JSON.stringify(catalog, null, 2)}\n`)
-  }
+  for (const code of codes)
+    writeFileSync(join(WORK, 'locales', `${code}.json`), json(catalog(index.keys(), say(code), true)))
+  microLocales(codes, [site, home.more], [
+    ['index', [home.heading, home.intro, ...articles.flatMap(a => [a.title, a.lead])]],
+    ...articles.map((a, i) => [`news-${a.id}`, [a.title, a.lead, ...a.sections.flatMap(s => [s.heading, ...s.paragraphs]), ...[1, 2, 3].map(n => articles[(i + n) % ARTICLES].title)]]),
+  ], say, true)
   writeFileSync(join(WORK, 'codes.json'), JSON.stringify(codes))
   return { codes, keys: keys.length }
 }

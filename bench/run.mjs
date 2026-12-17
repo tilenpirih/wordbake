@@ -1,8 +1,9 @@
 // node bench/run.mjs [content] [language counts…]   (pnpm bench; default 2 6 12 24)
 //
-// Builds the generated app (generate.mjs) three ways and measures each the same way:
+// Builds the generated app (generate.mjs) four ways and measures each the same way:
 //   plain       the English written in, no translations: the control
 //   nuxt-i18n   @nuxtjs/i18n, a file per language loaded for the page's language
+//   nuxt-i18n-micro   nuxt-i18n-micro, a file per page and language loaded for the page
 //   wordbake    this package
 //
 // Per build: its time, and the client's files on disk. Per page and language, in Chromium on a 4G-like connection
@@ -26,7 +27,7 @@ const counts = COUNTS.length ? COUNTS : [2, 6, 12, 24]
 // `content`: the text-heavy site (generate.mjs), its results in results/content/.
 const CONTENT = process.argv.includes('content')
 const RUNS = Number(process.env.RUNS ?? 3)
-const APPS = ['plain', 'nuxt-i18n', 'wordbake']
+const APPS = ['plain', 'nuxt-i18n', 'nuxt-i18n-micro', 'wordbake']
 const PAGES = CONTENT ? ['/', '/news/a15'] : ['/', '/p3']
 // The page the server renders over and over.
 const RENDERED = PAGES.at(CONTENT ? -1 : 0)
@@ -51,7 +52,7 @@ function build(app) {
   const done = spawnSync('pnpm', ['exec', 'nuxi', 'build'], { cwd: join(apps, app), encoding: 'utf8' })
   if (done.status)
     throw new Error(`${app}: build failed\n${done.stdout}\n${done.stderr}`)
-  const all = files(join(apps, app, '.output/public/_nuxt'))
+  const all = files(join(apps, app, '.output/public'))
   const js = all.filter(f => f.path.endsWith('.js'))
   return {
     seconds: Math.round((performance.now() - start) / 100) / 10,
@@ -136,7 +137,7 @@ async function client(browser, locales) {
         const kind = new Map()
         cdp.on('Network.responseReceived', (e) => {
           const url = e.response.url
-          const k = url.endsWith('.js') ? 'js' : (url.includes('/_i18n/') || url.includes('messages.json')) ? 'catalog' : null
+          const k = url.endsWith('.js') ? 'js' : (url.includes('/_i18n/') || url.includes('/_locales/') || url.includes('messages.json')) ? 'catalog' : null
           if (k) {
             kind.set(e.requestId, k)
             seen[k === 'js' ? 'jsCount' : 'catalogs']++

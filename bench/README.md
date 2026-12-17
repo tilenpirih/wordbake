@@ -33,12 +33,13 @@ marketing pages written into the catalogs), with its results in `results/content
 Text that isn't in the catalogs (from a CMS, an API, content files) comes with the page in its language either way:
 this shape doesn't apply to it, only to its labels around it.
 
-It's built three ways, from the same pages (`apps/`):
+It's built four ways, from the same pages (`apps/`):
 
 | | |
 |---|---|
 | `plain` | The English written into the templates. No translations at all: the control, what one language costs. |
 | `nuxt-i18n` | [@nuxtjs/i18n](https://i18n.nuxtjs.org) as its docs set it up: a JSON file per language (`langDir`), lazily loaded for the page's language, the language in a cookie (`no_prefix`). |
+| `nuxt-i18n-micro` | [nuxt-i18n-micro](https://github.com/s00d/nuxt-i18n-micro) as its docs set it up: the nav bar's words in `locales/<code>.json`, each page's in `locales/pages/<route>/<code>.json` (a component's words in each page it's on), fetched for the page's language; plurals through `tc()`; the language in a cookie (`no_prefix`). |
 | `wordbake` | This package. |
 
 ## What it measures
@@ -48,13 +49,14 @@ and 9 Mbit/s (a good 4G), each run in a new browser context (nothing cached), th
 
 - **JS over the wire**: what the browser downloaded, brotli-compressed, scripts and catalog requests together, until
   the network was idle. That includes the chunks Nuxt prefetches for the links in view (the nav bar links to every
-  page, so every page's chunks), the same for all three apps.
+  page, so every page's chunks), the same for all four apps.
 - **JS unpacked**: what the browser had to parse.
-- **Catalog requests**: what @nuxtjs/i18n fetches besides the scripts.
+- **Catalog requests**: what @nuxtjs/i18n and nuxt-i18n-micro fetch besides the scripts.
 - **Hydrated**: milliseconds from navigation until Nuxt reported the page hydrated.
 - **Script CPU**: Chromium's `ScriptDuration`, the time the page's scripts ran.
 
 On the server, for `/` in each of those languages: the CPU time per render (from `/proc`, over 600 requests, 8 at a
 time, after 400 to warm up), and the JS heap after a full garbage collection once those are done.
 
-For the build: its time, the size of `.output/public/_nuxt` (with its `.br` and `.gz` copies) and of the JS in it.
+For the build: its time, the size of `.output/public` (the scripts and nuxt-i18n-micro's translation payloads, with
+their `.br` and `.gz` copies) and of the JS in it.

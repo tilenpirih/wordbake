@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-17",
   "machine": {
     "cpu": "AMD Ryzen 9 7900X3D 12-Core Processor",
     "cores": 24,
-    "node": "v26.7.0",
+    "node": "v24.12.0",
     "chromium": "159.0.8154.58"
   },
   "runs": {
@@ -16,7 +16,7 @@
         "de"
       ],
       "build": {
-        "seconds": 2.7,
+        "seconds": 2.9,
         "jsFiles": 15,
         "jsBytes": 266322,
         "publicBytes": 453221
@@ -28,9 +28,9 @@
           "jsCount": 13,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 231.1,
-          "script": 5.7,
-          "heap": 3704860,
+          "hydrated": 234.7,
+          "script": 5.6,
+          "heap": 3704764,
           "errors": 0
         },
         "en /p3": {
@@ -39,17 +39,17 @@
           "jsCount": 13,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 236.7,
-          "script": 5.6,
+          "hydrated": 237.9,
+          "script": 5.8,
           "heap": 3732720,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.68
+          "en": 0.72
         },
-        "heapBytes": 15499688
+        "heapBytes": 14986936
       }
     },
     "2 nuxt-i18n": {
@@ -73,9 +73,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 414.2,
-          "script": 8,
-          "heap": 5579080,
+          "hydrated": 417.6,
+          "script": 7.7,
+          "heap": 5570112,
           "errors": 0
         },
         "en /p3": {
@@ -84,9 +84,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 418.6,
-          "script": 8.9,
-          "heap": 5827604,
+          "hydrated": 411.7,
+          "script": 8.3,
+          "heap": 5817084,
           "errors": 0
         },
         "de /": {
@@ -95,9 +95,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 434.4,
-          "script": 8.2,
-          "heap": 5849876,
+          "hydrated": 435.5,
+          "script": 7.9,
+          "heap": 5844380,
           "errors": 0
         },
         "de /p3": {
@@ -106,18 +106,86 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 437.2,
-          "script": 8.2,
-          "heap": 4648268,
+          "hydrated": 438.7,
+          "script": 8,
+          "heap": 4644236,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.27,
-          "de": 1.25
+          "en": 1.35,
+          "de": 1.33
         },
-        "heapBytes": 20516816
+        "heapBytes": 19077800
+      }
+    },
+    "2 nuxt-i18n-micro": {
+      "count": 2,
+      "app": "nuxt-i18n-micro",
+      "keys": 864,
+      "locales": [
+        "en",
+        "de"
+      ],
+      "build": {
+        "seconds": 3.7,
+        "jsFiles": 16,
+        "jsBytes": 360417,
+        "publicBytes": 942210
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 110333,
+          "js": 353628,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 3650,
+          "hydrated": 267.3,
+          "script": 7.6,
+          "heap": 4005700,
+          "errors": 0
+        },
+        "en /p3": {
+          "jsWire": 110333,
+          "js": 353628,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 4053,
+          "hydrated": 275.7,
+          "script": 9.1,
+          "heap": 4064604,
+          "errors": 0
+        },
+        "de /": {
+          "jsWire": 110333,
+          "js": 353628,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 7267,
+          "hydrated": 272.9,
+          "script": 7.5,
+          "heap": 4024984,
+          "errors": 0
+        },
+        "de /p3": {
+          "jsWire": 110333,
+          "js": 353628,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 8213,
+          "hydrated": 274.3,
+          "script": 8,
+          "heap": 4083032,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 1,
+          "de": 0.97
+        },
+        "heapBytes": 16774512
       }
     },
     "2 wordbake": {
@@ -129,63 +197,63 @@
         "de"
       ],
       "build": {
-        "seconds": 3.1,
+        "seconds": 3.3,
         "jsFiles": 29,
-        "jsBytes": 398244,
-        "publicBytes": 673121
+        "jsBytes": 405316,
+        "publicBytes": 685043
       },
       "pages": {
         "en /": {
-          "jsWire": 91026,
-          "js": 280805,
+          "jsWire": 92458,
+          "js": 284873,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 237,
-          "script": 6.2,
-          "heap": 3518484,
+          "hydrated": 238.8,
+          "script": 6,
+          "heap": 3597196,
           "errors": 0
         },
         "en /p3": {
-          "jsWire": 91026,
-          "js": 280805,
+          "jsWire": 92458,
+          "js": 284873,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 240.4,
-          "script": 6.2,
-          "heap": 3590188,
+          "hydrated": 238.5,
+          "script": 6.3,
+          "heap": 3620204,
           "errors": 0
         },
         "de /": {
-          "jsWire": 104164,
-          "js": 301444,
+          "jsWire": 105402,
+          "js": 305512,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 243.5,
-          "script": 6.4,
-          "heap": 3584320,
+          "hydrated": 245.3,
+          "script": 6.3,
+          "heap": 3665912,
           "errors": 0
         },
         "de /p3": {
-          "jsWire": 104164,
-          "js": 301444,
+          "jsWire": 105402,
+          "js": 305512,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 244.5,
-          "script": 6.4,
-          "heap": 3656860,
+          "hydrated": 247.7,
+          "script": 6.1,
+          "heap": 3679136,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.7,
-          "de": 0.72
+          "en": 0.85,
+          "de": 0.8
         },
-        "heapBytes": 16773576
+        "heapBytes": 16915096
       }
     },
     "6 nuxt-i18n": {
@@ -197,7 +265,7 @@
         "pt"
       ],
       "build": {
-        "seconds": 3.5,
+        "seconds": 3.8,
         "jsFiles": 15,
         "jsBytes": 376948,
         "publicBytes": 629099
@@ -209,9 +277,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 409,
-          "script": 8,
-          "heap": 5570724,
+          "hydrated": 417.9,
+          "script": 8.6,
+          "heap": 5572012,
           "errors": 0
         },
         "en /p3": {
@@ -220,9 +288,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 418.1,
-          "script": 8.1,
-          "heap": 4534356,
+          "hydrated": 418.8,
+          "script": 8.7,
+          "heap": 5836452,
           "errors": 0
         },
         "pt /": {
@@ -231,9 +299,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 432.3,
-          "script": 8.2,
-          "heap": 5845464,
+          "hydrated": 435.5,
+          "script": 8.8,
+          "heap": 5856820,
           "errors": 0
         },
         "pt /p3": {
@@ -242,18 +310,86 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 436.5,
-          "script": 8.2,
-          "heap": 4652856,
+          "hydrated": 436.2,
+          "script": 8.4,
+          "heap": 4652904,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.23,
-          "pt": 1.3
+          "en": 1.42,
+          "pt": 1.35
         },
-        "heapBytes": 19465112
+        "heapBytes": 19324976
+      }
+    },
+    "6 nuxt-i18n-micro": {
+      "count": 6,
+      "app": "nuxt-i18n-micro",
+      "keys": 864,
+      "locales": [
+        "en",
+        "pt"
+      ],
+      "build": {
+        "seconds": 4,
+        "jsFiles": 16,
+        "jsBytes": 360621,
+        "publicBytes": 1776983
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 110386,
+          "js": 353832,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 3650,
+          "hydrated": 270.9,
+          "script": 7.4,
+          "heap": 4038884,
+          "errors": 0
+        },
+        "en /p3": {
+          "jsWire": 110386,
+          "js": 353832,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 4053,
+          "hydrated": 272.8,
+          "script": 8.2,
+          "heap": 4072856,
+          "errors": 0
+        },
+        "pt /": {
+          "jsWire": 110386,
+          "js": 353832,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 7246,
+          "hydrated": 271.1,
+          "script": 8,
+          "heap": 4037588,
+          "errors": 0
+        },
+        "pt /p3": {
+          "jsWire": 110386,
+          "js": 353832,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 8211,
+          "hydrated": 272.4,
+          "script": 8.4,
+          "heap": 4115484,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 1.07,
+          "pt": 1
+        },
+        "heapBytes": 16922624
       }
     },
     "6 wordbake": {
@@ -265,63 +401,63 @@
         "pt"
       ],
       "build": {
-        "seconds": 3.1,
+        "seconds": 3.3,
         "jsFiles": 77,
-        "jsBytes": 840919,
-        "publicBytes": 1425653
+        "jsBytes": 860047,
+        "publicBytes": 1458180
       },
       "pages": {
         "en /": {
-          "jsWire": 91029,
-          "js": 280976,
+          "jsWire": 92424,
+          "js": 285084,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 235.7,
-          "script": 6.3,
-          "heap": 3522144,
+          "hydrated": 236.6,
+          "script": 6.1,
+          "heap": 3594312,
           "errors": 0
         },
         "en /p3": {
-          "jsWire": 91029,
-          "js": 280976,
+          "jsWire": 92424,
+          "js": 285084,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 238.3,
-          "script": 6.6,
-          "heap": 3591540,
+          "hydrated": 238.9,
+          "script": 6.3,
+          "heap": 3628672,
           "errors": 0
         },
         "pt /": {
-          "jsWire": 104071,
-          "js": 301615,
+          "jsWire": 105414,
+          "js": 305723,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 241.3,
-          "script": 6.2,
-          "heap": 3584808,
+          "hydrated": 242.3,
+          "script": 6.3,
+          "heap": 3647304,
           "errors": 0
         },
         "pt /p3": {
-          "jsWire": 104071,
-          "js": 301615,
+          "jsWire": 105414,
+          "js": 305723,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 245.8,
-          "script": 6.1,
-          "heap": 3657332,
+          "hydrated": 246.8,
+          "script": 6.5,
+          "heap": 3678744,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.72,
-          "pt": 0.75
+          "en": 0.8,
+          "pt": 0.82
         },
-        "heapBytes": 17169912
+        "heapBytes": 17839904
       }
     },
     "12 nuxt-i18n": {
@@ -333,7 +469,7 @@
         "hr"
       ],
       "build": {
-        "seconds": 3.6,
+        "seconds": 3.7,
         "jsFiles": 15,
         "jsBytes": 377956,
         "publicBytes": 630543
@@ -345,9 +481,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 418.1,
-          "script": 8.3,
-          "heap": 5600296,
+          "hydrated": 419.7,
+          "script": 8.2,
+          "heap": 5594556,
           "errors": 0
         },
         "en /p3": {
@@ -356,9 +492,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 418.7,
-          "script": 8.3,
-          "heap": 4538960,
+          "hydrated": 417.5,
+          "script": 8.4,
+          "heap": 4557604,
           "errors": 0
         },
         "hr /": {
@@ -367,9 +503,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 434.3,
-          "script": 8.5,
-          "heap": 5860568,
+          "hydrated": 433.6,
+          "script": 8.2,
+          "heap": 5864180,
           "errors": 0
         },
         "hr /p3": {
@@ -378,18 +514,86 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 434.9,
-          "script": 8.3,
-          "heap": 4631148,
+          "hydrated": 435.8,
+          "script": 8.5,
+          "heap": 4637368,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.28,
-          "hr": 1.33
+          "en": 1.43,
+          "hr": 1.42
         },
-        "heapBytes": 20561240
+        "heapBytes": 19130352
+      }
+    },
+    "12 nuxt-i18n-micro": {
+      "count": 12,
+      "app": "nuxt-i18n-micro",
+      "keys": 864,
+      "locales": [
+        "en",
+        "hr"
+      ],
+      "build": {
+        "seconds": 4.6,
+        "jsFiles": 16,
+        "jsBytes": 360927,
+        "publicBytes": 3029361
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 110465,
+          "js": 354138,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 3650,
+          "hydrated": 266.1,
+          "script": 8.1,
+          "heap": 4036156,
+          "errors": 0
+        },
+        "en /p3": {
+          "jsWire": 110465,
+          "js": 354138,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 4053,
+          "hydrated": 271.2,
+          "script": 8.4,
+          "heap": 4085692,
+          "errors": 0
+        },
+        "hr /": {
+          "jsWire": 110465,
+          "js": 354138,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 7253,
+          "hydrated": 271.2,
+          "script": 7.8,
+          "heap": 4042504,
+          "errors": 0
+        },
+        "hr /p3": {
+          "jsWire": 110465,
+          "js": 354138,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 8221,
+          "hydrated": 272.2,
+          "script": 8.6,
+          "heap": 4109388,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 1.05,
+          "hr": 1.02
+        },
+        "heapBytes": 17140672
       }
     },
     "12 wordbake": {
@@ -403,61 +607,61 @@
       "build": {
         "seconds": 3.4,
         "jsFiles": 149,
-        "jsBytes": 1504936,
-        "publicBytes": 2554596
+        "jsBytes": 1542148,
+        "publicBytes": 2617538
       },
       "pages": {
         "en /": {
-          "jsWire": 91093,
-          "js": 281237,
+          "jsWire": 92537,
+          "js": 285405,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 248.5,
+          "hydrated": 246.6,
           "script": 6.3,
-          "heap": 3521412,
+          "heap": 3605920,
           "errors": 0
         },
         "en /p3": {
-          "jsWire": 91093,
-          "js": 281237,
+          "jsWire": 92537,
+          "js": 285405,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 237.8,
-          "script": 6.2,
-          "heap": 3589688,
+          "hydrated": 248.3,
+          "script": 6.5,
+          "heap": 3618840,
           "errors": 0
         },
         "hr /": {
-          "jsWire": 104189,
-          "js": 301876,
+          "jsWire": 105479,
+          "js": 306044,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 241.6,
-          "script": 6,
-          "heap": 3573324,
+          "hydrated": 241.2,
+          "script": 6.2,
+          "heap": 3653500,
           "errors": 0
         },
         "hr /p3": {
-          "jsWire": 104189,
-          "js": 301876,
+          "jsWire": 105479,
+          "js": 306044,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 245.5,
+          "hydrated": 244.8,
           "script": 6.3,
-          "heap": 3656028,
+          "heap": 3672936,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.7,
-          "hr": 0.75
+          "en": 0.8,
+          "hr": 0.87
         },
-        "heapBytes": 18072304
+        "heapBytes": 18746120
       }
     },
     "24 nuxt-i18n": {
@@ -469,7 +673,7 @@
         "lt"
       ],
       "build": {
-        "seconds": 3.6,
+        "seconds": 3.7,
         "jsFiles": 15,
         "jsBytes": 379972,
         "publicBytes": 633185
@@ -481,9 +685,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 415.1,
-          "script": 8.4,
-          "heap": 5635368,
+          "hydrated": 417.1,
+          "script": 8.1,
+          "heap": 5633084,
           "errors": 0
         },
         "en /p3": {
@@ -492,9 +696,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 78303,
-          "hydrated": 421.7,
-          "script": 8.3,
-          "heap": 4560968,
+          "hydrated": 414.4,
+          "script": 8,
+          "heap": 4551692,
           "errors": 0
         },
         "lt /": {
@@ -503,9 +707,9 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 435.7,
-          "script": 8.7,
-          "heap": 5890436,
+          "hydrated": 435.4,
+          "script": 8,
+          "heap": 5879612,
           "errors": 0
         },
         "lt /p3": {
@@ -514,18 +718,86 @@
           "jsCount": 12,
           "catalogs": 1,
           "catalogWire": 98917,
-          "hydrated": 433.9,
-          "script": 8.5,
-          "heap": 4679376,
+          "hydrated": 429.9,
+          "script": 8.1,
+          "heap": 4675068,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.4,
-          "lt": 1.47
+          "en": 1.58,
+          "lt": 1.55
         },
-        "heapBytes": 19408088
+        "heapBytes": 19366992
+      }
+    },
+    "24 nuxt-i18n-micro": {
+      "count": 24,
+      "app": "nuxt-i18n-micro",
+      "keys": 864,
+      "locales": [
+        "en",
+        "lt"
+      ],
+      "build": {
+        "seconds": 5.7,
+        "jsFiles": 16,
+        "jsBytes": 361539,
+        "publicBytes": 5533945
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 110567,
+          "js": 354750,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 3650,
+          "hydrated": 265.3,
+          "script": 7.5,
+          "heap": 4035248,
+          "errors": 0
+        },
+        "en /p3": {
+          "jsWire": 110567,
+          "js": 354750,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 4053,
+          "hydrated": 270.5,
+          "script": 8.3,
+          "heap": 4112692,
+          "errors": 0
+        },
+        "lt /": {
+          "jsWire": 110567,
+          "js": 354750,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 7250,
+          "hydrated": 271.8,
+          "script": 7.7,
+          "heap": 4059364,
+          "errors": 0
+        },
+        "lt /p3": {
+          "jsWire": 110567,
+          "js": 354750,
+          "jsCount": 13,
+          "catalogs": 2,
+          "catalogWire": 8198,
+          "hydrated": 271.2,
+          "script": 7.6,
+          "heap": 4138836,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 1.07,
+          "lt": 1.02
+        },
+        "heapBytes": 18995824
       }
     },
     "24 wordbake": {
@@ -537,63 +809,63 @@
         "lt"
       ],
       "build": {
-        "seconds": 3.8,
+        "seconds": 3.9,
         "jsFiles": 293,
-        "jsBytes": 2832969,
-        "publicBytes": 4813657
+        "jsBytes": 2906349,
+        "publicBytes": 4936726
       },
       "pages": {
         "en /": {
-          "jsWire": 91258,
-          "js": 281758,
+          "jsWire": 92645,
+          "js": 286046,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 242.1,
-          "script": 6.5,
-          "heap": 3524728,
+          "hydrated": 237.6,
+          "script": 6.3,
+          "heap": 3605748,
           "errors": 0
         },
         "en /p3": {
-          "jsWire": 91258,
-          "js": 281758,
+          "jsWire": 92645,
+          "js": 286046,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 237.9,
+          "hydrated": 239.8,
           "script": 6.2,
-          "heap": 3599528,
+          "heap": 3636528,
           "errors": 0
         },
         "lt /": {
-          "jsWire": 104182,
-          "js": 302397,
+          "jsWire": 105486,
+          "js": 306685,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 242.7,
+          "hydrated": 242.4,
           "script": 6.3,
-          "heap": 3591248,
+          "heap": 3652768,
           "errors": 0
         },
         "lt /p3": {
-          "jsWire": 104182,
-          "js": 302397,
+          "jsWire": 105486,
+          "js": 306685,
           "jsCount": 14,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 245.3,
-          "script": 6.3,
-          "heap": 3647768,
+          "hydrated": 248.4,
+          "script": 6.2,
+          "heap": 3673544,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.7,
-          "lt": 0.73
+          "en": 0.8,
+          "lt": 0.83
         },
-        "heapBytes": 19400672
+        "heapBytes": 20041032
       }
     }
   }

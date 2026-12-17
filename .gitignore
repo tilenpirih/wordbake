@@ -14,6 +14,8 @@ dist
 # What the benchmark builds and generates (bench/README.md)
 bench/apps/*/.nuxt
 bench/apps/*/.output
+# nuxt-i18n-micro writes an empty file here for each language and page it has none for
+bench/apps/nuxt-i18n-micro/locales
 bench/base/generated
 bench/.work
 *.tgz

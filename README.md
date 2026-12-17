@@ -20,12 +20,12 @@ what the same app in one language does.
 A page of a generated app with 864 keys in 24 languages, in the last of them, on a 4G-like connection
 ([the benchmarks](BENCHMARKS.md)):
 
-| | no translations | @nuxtjs/i18n | wordbake |
-|---|---|---|---|
-| JS and catalog over the wire | 83 KB | 209 KB | 102 KB |
-| Hydrated | 231 ms | 436 ms | 243 ms |
-| Server CPU per render | 0.68 ms | 1.47 ms | 0.73 ms |
-| Client files on disk | 0.4 MB | 0.6 MB | 4.6 MB |
+| | no translations | @nuxtjs/i18n | nuxt-i18n-micro | wordbake |
+|---|---|---|---|---|
+| JS and catalog over the wire | 83 KB | 209 KB | 115 KB | 103 KB |
+| Hydrated | 235 ms | 435 ms | 272 ms | 242 ms |
+| Server CPU per render | 0.72 ms | 1.55 ms | 1.02 ms | 0.83 ms |
+| Client files on disk | 0.4 MB | 0.6 MB | 5.3 MB | 4.7 MB |
 
 The cost is the last line: each language gets its own copy of the scripts that have words in them.
 

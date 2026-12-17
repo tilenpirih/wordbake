@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-17",
   "machine": {
     "cpu": "AMD Ryzen 9 7900X3D 12-Core Processor",
     "cores": 24,
@@ -16,7 +16,7 @@
         "pt"
       ],
       "build": {
-        "seconds": 3,
+        "seconds": 2.8,
         "jsFiles": 35,
         "jsBytes": 364117,
         "publicBytes": 633062
@@ -28,8 +28,8 @@
           "jsCount": 9,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 229.9,
-          "script": 5.4,
+          "hydrated": 226.1,
+          "script": 5.3,
           "heap": 3643228,
           "errors": 0
         },
@@ -39,17 +39,17 @@
           "jsCount": 4,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 228.7,
-          "script": 5.6,
+          "hydrated": 230.9,
+          "script": 5.4,
           "heap": 3369192,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.72
+          "en": 0.7
         },
-        "heapBytes": 15057664
+        "heapBytes": 14858936
       }
     },
     "6 nuxt-i18n": {
@@ -61,7 +61,7 @@
         "pt"
       ],
       "build": {
-        "seconds": 3.7,
+        "seconds": 3.6,
         "jsFiles": 35,
         "jsBytes": 336382,
         "publicBytes": 566222
@@ -73,9 +73,9 @@
           "jsCount": 8,
           "catalogs": 1,
           "catalogWire": 135577,
-          "hydrated": 459,
-          "script": 8.3,
-          "heap": 4448448,
+          "hydrated": 460.8,
+          "script": 8.1,
+          "heap": 4446180,
           "errors": 0
         },
         "en /news/a15": {
@@ -84,8 +84,8 @@
           "jsCount": 3,
           "catalogs": 1,
           "catalogWire": 135577,
-          "hydrated": 461.8,
-          "script": 8,
+          "hydrated": 456.9,
+          "script": 7.9,
           "heap": 4048636,
           "errors": 0
         },
@@ -95,9 +95,9 @@
           "jsCount": 8,
           "catalogs": 1,
           "catalogWire": 214272,
-          "hydrated": 529.4,
+          "hydrated": 530,
           "script": 8,
-          "heap": 5015752,
+          "heap": 5010652,
           "errors": 0
         },
         "pt /news/a15": {
@@ -106,18 +106,86 @@
           "jsCount": 3,
           "catalogs": 1,
           "catalogWire": 214272,
-          "hydrated": 532.2,
-          "script": 8.3,
-          "heap": 4426360,
+          "hydrated": 531.8,
+          "script": 7.9,
+          "heap": 4418592,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.08,
-          "pt": 1.05
+          "en": 0.98,
+          "pt": 1
         },
-        "heapBytes": 19143368
+        "heapBytes": 19197544
+      }
+    },
+    "6 nuxt-i18n-micro": {
+      "count": 6,
+      "app": "nuxt-i18n-micro",
+      "keys": 514,
+      "locales": [
+        "en",
+        "pt"
+      ],
+      "build": {
+        "seconds": 4.6,
+        "jsFiles": 35,
+        "jsBytes": 320122,
+        "publicBytes": 3013531
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 90183,
+          "js": 285450,
+          "jsCount": 8,
+          "catalogs": 2,
+          "catalogWire": 3479,
+          "hydrated": 269.6,
+          "script": 8.6,
+          "heap": 3779156,
+          "errors": 0
+        },
+        "en /news/a15": {
+          "jsWire": 86796,
+          "js": 279640,
+          "jsCount": 3,
+          "catalogs": 2,
+          "catalogWire": 2605,
+          "hydrated": 267.6,
+          "script": 7.8,
+          "heap": 3576468,
+          "errors": 0
+        },
+        "pt /": {
+          "jsWire": 90183,
+          "js": 285450,
+          "jsCount": 8,
+          "catalogs": 2,
+          "catalogWire": 5934,
+          "hydrated": 267.1,
+          "script": 7.8,
+          "heap": 3799044,
+          "errors": 0
+        },
+        "pt /news/a15": {
+          "jsWire": 86796,
+          "js": 279640,
+          "jsCount": 3,
+          "catalogs": 2,
+          "catalogWire": 4181,
+          "hydrated": 264.2,
+          "script": 7.3,
+          "heap": 3589848,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 0.93,
+          "pt": 0.9
+        },
+        "heapBytes": 16557600
       }
     },
     "6 wordbake": {
@@ -129,63 +197,63 @@
         "pt"
       ],
       "build": {
-        "seconds": 3.5,
+        "seconds": 3.4,
         "jsFiles": 196,
-        "jsBytes": 1790789,
-        "publicBytes": 3231728
+        "jsBytes": 1791117,
+        "publicBytes": 3232289
       },
       "pages": {
         "en /": {
-          "jsWire": 83892,
-          "js": 250559,
+          "jsWire": 83842,
+          "js": 250662,
           "jsCount": 9,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 240.2,
-          "script": 6.1,
-          "heap": 3369512,
+          "hydrated": 241.2,
+          "script": 6.5,
+          "heap": 3364904,
           "errors": 0
         },
         "en /news/a15": {
-          "jsWire": 73289,
-          "js": 222490,
+          "jsWire": 73249,
+          "js": 222593,
           "jsCount": 4,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 233.9,
-          "script": 6,
-          "heap": 3478584,
+          "hydrated": 235.5,
+          "script": 5.8,
+          "heap": 3481820,
           "errors": 0
         },
         "pt /": {
-          "jsWire": 95718,
-          "js": 271995,
+          "jsWire": 95808,
+          "js": 272098,
           "jsCount": 9,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 248.7,
-          "script": 6.3,
-          "heap": 3403516,
+          "hydrated": 241.3,
+          "script": 6.1,
+          "heap": 3404112,
           "errors": 0
         },
         "pt /news/a15": {
-          "jsWire": 77284,
-          "js": 229981,
+          "jsWire": 77336,
+          "js": 230084,
           "jsCount": 4,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 246.9,
+          "hydrated": 244.5,
           "script": 5.9,
-          "heap": 3494960,
+          "heap": 3498076,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.72,
-          "pt": 0.77
+          "en": 0.73,
+          "pt": 0.73
         },
-        "heapBytes": 15523520
+        "heapBytes": 15624024
       }
     },
     "24 nuxt-i18n": {
@@ -197,7 +265,7 @@
         "lt"
       ],
       "build": {
-        "seconds": 3.7,
+        "seconds": 3.8,
         "jsFiles": 35,
         "jsBytes": 339406,
         "publicBytes": 570247
@@ -209,9 +277,9 @@
           "jsCount": 8,
           "catalogs": 1,
           "catalogWire": 135577,
-          "hydrated": 458.3,
-          "script": 8.5,
-          "heap": 4487164,
+          "hydrated": 461.8,
+          "script": 8,
+          "heap": 4487952,
           "errors": 0
         },
         "en /news/a15": {
@@ -220,9 +288,9 @@
           "jsCount": 3,
           "catalogs": 1,
           "catalogWire": 135577,
-          "hydrated": 465,
-          "script": 8.3,
-          "heap": 4072228,
+          "hydrated": 453.9,
+          "script": 8,
+          "heap": 4072120,
           "errors": 0
         },
         "lt /": {
@@ -231,9 +299,9 @@
           "jsCount": 8,
           "catalogs": 1,
           "catalogWire": 214272,
-          "hydrated": 534.2,
-          "script": 8.6,
-          "heap": 4499744,
+          "hydrated": 529.4,
+          "script": 8.1,
+          "heap": 4489004,
           "errors": 0
         },
         "lt /news/a15": {
@@ -242,18 +310,86 @@
           "jsCount": 3,
           "catalogs": 1,
           "catalogWire": 214272,
-          "hydrated": 532.7,
-          "script": 8.2,
-          "heap": 4694372,
+          "hydrated": 532.6,
+          "script": 7.8,
+          "heap": 4699552,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 1.18,
-          "lt": 1.18
+          "en": 1.15,
+          "lt": 1.15
         },
-        "heapBytes": 19248320
+        "heapBytes": 19267640
+      }
+    },
+    "24 nuxt-i18n-micro": {
+      "count": 24,
+      "app": "nuxt-i18n-micro",
+      "keys": 514,
+      "locales": [
+        "en",
+        "lt"
+      ],
+      "build": {
+        "seconds": 8.3,
+        "jsFiles": 35,
+        "jsBytes": 323290,
+        "publicBytes": 10996104
+      },
+      "pages": {
+        "en /": {
+          "jsWire": 90282,
+          "js": 288618,
+          "jsCount": 8,
+          "catalogs": 2,
+          "catalogWire": 3479,
+          "hydrated": 262.9,
+          "script": 8.3,
+          "heap": 3840336,
+          "errors": 0
+        },
+        "en /news/a15": {
+          "jsWire": 86895,
+          "js": 282808,
+          "jsCount": 3,
+          "catalogs": 2,
+          "catalogWire": 2605,
+          "hydrated": 254.9,
+          "script": 7.3,
+          "heap": 3605176,
+          "errors": 0
+        },
+        "lt /": {
+          "jsWire": 90282,
+          "js": 288618,
+          "jsCount": 8,
+          "catalogs": 2,
+          "catalogWire": 5931,
+          "hydrated": 265.2,
+          "script": 8.4,
+          "heap": 3846752,
+          "errors": 0
+        },
+        "lt /news/a15": {
+          "jsWire": 86895,
+          "js": 282808,
+          "jsCount": 3,
+          "catalogs": 2,
+          "catalogWire": 4167,
+          "hydrated": 266.2,
+          "script": 7.1,
+          "heap": 3602552,
+          "errors": 0
+        }
+      },
+      "server": {
+        "cpuMs": {
+          "en": 0.95,
+          "lt": 0.93
+        },
+        "heapBytes": 17985480
       }
     },
     "24 wordbake": {
@@ -265,63 +401,63 @@
         "lt"
       ],
       "build": {
-        "seconds": 5.1,
+        "seconds": 5,
         "jsFiles": 772,
-        "jsBytes": 6833461,
-        "publicBytes": 12455183
+        "jsBytes": 6834599,
+        "publicBytes": 12458165
       },
       "pages": {
         "en /": {
-          "jsWire": 84080,
-          "js": 251521,
+          "jsWire": 84171,
+          "js": 251624,
           "jsCount": 9,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 242.8,
-          "script": 6.3,
-          "heap": 3366484,
+          "hydrated": 242.5,
+          "script": 6.2,
+          "heap": 3377972,
           "errors": 0
         },
         "en /news/a15": {
-          "jsWire": 73470,
-          "js": 223452,
+          "jsWire": 73567,
+          "js": 223555,
           "jsCount": 4,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 232,
+          "hydrated": 238.1,
           "script": 5.9,
-          "heap": 3480904,
+          "heap": 3483792,
           "errors": 0
         },
         "lt /": {
-          "jsWire": 95982,
-          "js": 272957,
+          "jsWire": 96031,
+          "js": 273060,
           "jsCount": 9,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 244.7,
-          "script": 6.4,
-          "heap": 3429220,
+          "hydrated": 244.4,
+          "script": 6.2,
+          "heap": 3419988,
           "errors": 0
         },
         "lt /news/a15": {
-          "jsWire": 77431,
-          "js": 230943,
+          "jsWire": 77589,
+          "js": 231046,
           "jsCount": 4,
           "catalogs": 0,
           "catalogWire": 0,
-          "hydrated": 246.2,
-          "script": 5.9,
-          "heap": 3497792,
+          "hydrated": 243.4,
+          "script": 5.8,
+          "heap": 3501228,
           "errors": 0
         }
       },
       "server": {
         "cpuMs": {
-          "en": 0.73,
-          "lt": 0.78
+          "en": 0.72,
+          "lt": 0.77
         },
-        "heapBytes": 18819712
+        "heapBytes": 18837960
       }
     }
   }
