@@ -14,6 +14,13 @@ const basket = useBasketStore()
   </div>
 </template>
 
+<!-- Scoped: its styles are named by a hash of the component's source, the same in the server's HTML and the browser's CSS. -->
+<style scoped>
+h2 {
+  margin-top: 0;
+}
+</style>
+
 <i18n lang="json">
 {
   "en": {

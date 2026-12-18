@@ -1,8 +1,8 @@
 import { defineEventHandler, sendRedirect, useRuntimeConfig } from '#imports'
-import { defaultLocale, detect, locales, strategy } from '#wordbake/server'
+import { defaultLocale, detect, locales, pages, strategy } from '#wordbake/server'
 import { pathIn, prefixOf, redirectTarget, requestLocale } from '../detect'
 import { boot, mayRedirect } from './plugin'
-import { requestPath, vary } from './utils'
+import { ERROR_PAGE, requestPath, vary } from './utils'
 
 // With a prefix strategy, a visitor sent to their language's page, as @nuxtjs/i18n sends them (detect.ts decides):
 // on `/` (redirectOn: 'root'), every path, or the unprefixed ones; with `prefix`, every path without one.
@@ -10,12 +10,15 @@ import { requestPath, vary } from './utils'
 // Only page loads: a browser asks for a page with Accept: text/html (and Sec-Fetch-Dest: document), and `/` is
 // always one. An API route has no language in its path and isn't sent anywhere.
 
-const routing = { locales, defaultLocale, strategy, detect }
+const routing = { locales, defaultLocale, strategy, detect, pages }
 
 export default defineEventHandler((event) => {
   if (event.method !== 'GET' && event.method !== 'HEAD')
     return
   const { app } = useRuntimeConfig()
+  // An error page, rendered for a request that came this far already: never sent elsewhere.
+  if (event.path.startsWith(app.baseURL.replace(/\/$/, '') + ERROR_PAGE))
+    return
   const path = requestPath(event, app.baseURL)
   const page = path === '/' || event.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(event.headers.get('accept') ?? '')
   if (!page || path.startsWith(`/${app.buildAssetsDir.replace(/^\/|\/$/g, '')}/`))

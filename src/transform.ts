@@ -142,6 +142,21 @@ function markCode(src: string, from: number, to: number, mask: Uint8Array) {
 }
 
 /**
+ * The matches of `re` (global) that start in the template's markup. One that starts elsewhere (a `{{` or `<!--` in a
+ * <script>) is passed over from its first character only: what it would have spanned, up to a `}}` or `-->` in the
+ * template, is searched again.
+ */
+function* inMarkup(source: string, re: RegExp, mask: Uint8Array) {
+  re.lastIndex = 0
+  for (let m = re.exec(source); m; m = re.exec(source)) {
+    if (mask[m.index] === 2)
+      yield m
+    else
+      re.lastIndex = m.index + 1
+  }
+}
+
+/**
  * What of `source` is code (1) and, in a .vue file, the template's markup (2): its tags and text, outside comments.
  * The code in a .vue file is its <script> blocks, and in its template what's in {{ }} and in directives' values.
  */
@@ -161,10 +176,8 @@ function codeMask(source: string, isVue: boolean) {
       markCode(source, start, start + m[2]!.length, mask)
     }
   }
-  for (const m of source.matchAll(/<!--[\s\S]*?(?:-->|$)/g)) {
-    if (mask[m.index] === 2)
-      mask.fill(0, m.index, m.index + m[0].length)
-  }
+  for (const m of inMarkup(source, /<!--[\s\S]*?(?:-->|$)/g, mask))
+    mask.fill(0, m.index, m.index + m[0].length)
   // A template in another language (pug) has no {{ }} to tell its code by: all of it is read as code.
   const template = /^<template\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/m.exec(source)
   if (template && /\blang\s*=\s*["']?(?!html\b)\w/.test(template[1]!)) {
@@ -173,9 +186,7 @@ function codeMask(source: string, isVue: boolean) {
     mask.fill(0, start, end)
     markCode(source, start, end, mask)
   }
-  for (const m of source.matchAll(EXPRESSION)) {
-    if (mask[m.index] !== 2)
-      continue
+  for (const m of inMarkup(source, EXPRESSION, mask)) {
     const inner = m[1] ?? m[2] ?? m[3]!
     const start = m.index + m[0].length - inner.length - (m[1] === undefined ? 1 : 2)
     mask.fill(0, start, start + inner.length)

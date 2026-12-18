@@ -11,10 +11,19 @@ const TODO = 'TODO_TRANSLATION: '
 const codes = locales.map(l => l.code)
 const jobLocale = new AsyncLocalStorage<string>()
 
+/** Where Nuxt renders an error page, as a request of its own. */
+export const ERROR_PAGE = '/__nuxt_error'
+
 /** The path of a request without the app's baseURL and query: `/de/about`. */
 export function requestPath(event: { path?: string }, baseURL: string) {
-  const path = (event.path || '/').split('?')[0]!
-  return path.startsWith(baseURL) ? `/${path.slice(baseURL.length)}` : path
+  const full = event.path || '/'
+  const path = full.split('?')[0]!
+  const own = path.startsWith(baseURL) ? `/${path.slice(baseURL.length)}` : path
+  // Nuxt renders an error page with a request of its own, /__nuxt_error?url=<the page's path>: the page's language and
+  // scripts are the page's.
+  if (own === ERROR_PAGE)
+    return (new URLSearchParams(full.slice(full.indexOf('?') + 1)).get('url') || '/').split(/[?#]/)[0]!
+  return own
 }
 
 /** The response differs by the visitor's cookie and languages: a cache must keep one per language. */

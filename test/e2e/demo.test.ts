@@ -51,16 +51,30 @@ describe('the language in the URL (prefix_except_default)', () => {
     for (const s of own)
       assert.ok(readdirSync(join(assets, 'sl')).includes(s.split('/').pop()!), `${s} exists`)
     assert.match((await (await get('/de')).text()), /1\.234\.567,5 · 14\. Dezember 2026/, '$n and $d in the page\'s language')
+    // A component's scoped styles (BasketCard) name it as the server rendered it.
+    const scoped = new Set(readdirSync(assets).filter(f => f.endsWith('.css')).flatMap(f => readFileSync(join(assets, f), 'utf8').match(/h2\[data-v-[0-9a-f]+\]/g) ?? []).map(s => s.slice(3, -1)))
+    assert.ok(scoped.size, 'the browser\'s CSS has BasketCard\'s scoped style')
+    for (const id of scoped)
+      assert.match(sl, new RegExp(`<h2 ${id}`), `${id}: the server's HTML has the id the browser's CSS styles`)
+    // An error page is rendered by a request of Nuxt's own (/__nuxt_error): still the page's language and scripts.
+    const missing = await get('/sl/no-such-page', { accept: 'text/html' })
+    const notFound = await missing.text()
+    assert.equal(missing.status, 404)
+    assert.match(notFound, /<html[^>]* lang="sl-SI"/)
+    assert.ok(scripts(notFound).some(s => s.startsWith('/_nuxt/sl/')), 'a Slovenian 404 loads the Slovenian scripts')
   })
 
   it('links within the page\'s language, and tells search engines every language\'s URL', async () => {
-    const sl = await (await get('/sl/how-it-works')).text()
+    const sl = await (await get('/sl/kako-deluje')).text()
     assert.match(sl, /<h1>Kako deluje/)
     assert.match(sl, /Komponenta, napisana z Options API/, 'this.$t() in a component written with the Options API')
     assert.match(sl, /<a href="\/sl"[^>]*>\s*Domov/)
-    assert.match(sl, /<link rel="alternate" hreflang="de" href="http:\/\/127\.0\.0\.1:3987\/de\/how-it-works"/)
+    assert.match(sl, /<link rel="help" href="\/sl">/, 'localePath in a useHead() getter, read after the render')
+    assert.match(sl, /<link rel="alternate" hreflang="de" href="http:\/\/127\.0\.0\.1:3987\/de\/so-funktionierts"/, 'each language\'s own path')
     assert.match(sl, /<link rel="alternate" hreflang="x-default" href="http:\/\/127\.0\.0\.1:3987\/how-it-works"/)
-    assert.match(sl, /<link rel="canonical" href="http:\/\/127\.0\.0\.1:3987\/sl\/how-it-works"/)
+    assert.match(sl, /<link rel="canonical" href="http:\/\/127\.0\.0\.1:3987\/sl\/kako-deluje"/)
+    assert.equal((await get('/sl/how-it-works', { accept: 'text/html' })).status, 404, 'a page with its own path in Slovenian isn\'t at the English one')
+    assert.match(await (await get('/sl')).text(), /<a href="\/sl\/kako-deluje"/, '<nuxt-link-locale to="/how-it-works">')
   })
 
   it('sends a visitor at / to their language once, and tells a cache that / depends on it', async () => {
@@ -72,7 +86,7 @@ describe('the language in the URL (prefix_except_default)', () => {
     const chosen = await get('/', { ...html, 'accept-language': 'sl', 'cookie': 'i18n_redirected=en' })
     assert.equal(chosen.status, 200, 'the cookie remembers English')
     assert.equal((await get('/how-it-works', { ...html, 'accept-language': 'sl' })).status, 200, 'redirectOn: root')
-    const page = await get('/sl/how-it-works', html)
+    const page = await get('/sl/kako-deluje', html)
     assert.ok(!page.headers.get('vary')?.includes('Cookie'), 'a page whose URL says its language is the same for everyone')
   })
 

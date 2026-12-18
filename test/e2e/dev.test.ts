@@ -31,7 +31,7 @@ it('renders every language from the same scripts, and translates on the server',
   const sl = await page('/sl')
   assert.match(sl, /<h1>Živjo, Ana!<\/h1>/)
   assert.ok(!sl.includes('/_nuxt/sl/'), 'dev has one set of scripts, every language in it')
-  const de = await page('/de/how-it-works')
+  const de = await page('/de/so-funktionierts')
   assert.match(de, /<h1>So funktioniert es<\/h1>/)
   assert.match(de, /Auch eine mit der Options API/)
   assert.match(await page('/api/hello', { 'accept-language': 'de' }), /Hallo vom Server/)

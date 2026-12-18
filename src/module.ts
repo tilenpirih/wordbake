@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { addComponent, addImports, addPlugin, addServerHandler, addServerImports, addServerPlugin, addTemplate, addTypeTemplate, addVitePlugin, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { flatten, readCatalogs, readJson, resolveOptions, serializeCatalog, TODO } from './options.ts'
+import { pathIn } from './runtime/detect.ts'
 import { specialize } from './specialize.ts'
 import { registration, registrationId, RUNTIME, scan, transform } from './transform.ts'
 
@@ -58,22 +59,26 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       transpile.push(new RegExp(`^wordbake$|^${runtimeDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
     })
 
+    // The pages whose path differs per language (pages:resolved, below), once Nuxt has read them.
+    const translated: Record<string, string>[] = []
     // What the app and the server both know.
-    const shared = [
+    const shared = () => [
       `export const defaultLocale = ${JSON.stringify(defaultLocale)}`,
       `export const locales = ${JSON.stringify(locales)}`,
       `export const strategy = ${JSON.stringify(strategy)}`,
       `export const detect = ${JSON.stringify(detect)}`,
+      `export const pages = ${JSON.stringify(translated)}`,
     ]
     const sharedTypes = [
       `export declare const defaultLocale: string`,
       `export declare const locales: { code: string, name: string, language: string, dir: 'ltr' | 'rtl' | 'auto' }[]`,
       `export declare const strategy: 'no_prefix' | 'prefix_except_default' | 'prefix' | 'prefix_and_default'`,
       `export declare const detect: import(${JSON.stringify(resolve('./options'))}).Detect`,
+      `export declare const pages: Record<string, string>[]`,
     ]
     addTemplate({
       filename: 'wordbake.options.mjs',
-      getContents: () => [...shared, `export const baseUrl = ${JSON.stringify(options.baseUrl)}`].join('\n'),
+      getContents: () => [...shared(), `export const baseUrl = ${JSON.stringify(options.baseUrl)}`].join('\n'),
     })
     addTemplate({
       filename: 'wordbake.options.d.mts',
@@ -107,15 +112,24 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       filename: 'types/wordbake-hooks.d.ts',
       getContents: () => [
         `declare module '#app' {`,
+        `  interface PageMeta {`,
+        `    /** This page's path per language, without the prefix: { de: '/ueber-uns/[slug]' }. Read when the app is built. */`,
+        `    i18n?: { paths?: Record<string, string> }`,
+        `  }`,
         `  interface RuntimeNuxtHooks {`,
         `    /** Before setLocale loads the other language's page: change ctx.newLocale to go elsewhere. */`,
         `    'i18n:beforeLocaleSwitch': (ctx: { oldLocale: string, newLocale: string, initialSetup: boolean, context: import('#app').NuxtApp }) => void | Promise<void>`,
+        `  }`,
+        // The plugin's own type is lost when it's built (any), so what it provides is named here: useNuxtApp().$i18n.
+        `  interface NuxtApp {`,
+        `    $i18n: import(${JSON.stringify(resolve('./runtime/index'))}).I18n`,
         `  }`,
         `}`,
         // What the plugin puts on globalProperties, for the Options API's this.$t().
         `declare module 'vue' {`,
         `  interface ComponentCustomProperties {`,
         ...['$t', '$te', '$tm', '$rt', '$d', '$n'].map(n => `    ${n}: typeof import(${JSON.stringify(resolve('./runtime/index'))}).${n}`),
+        `    $i18n: import(${JSON.stringify(resolve('./runtime/index'))}).I18n`,
         ...['$localePath', '$switchLocalePath', '$getRouteBaseName'].map(n => `    ${n}: typeof import(${JSON.stringify(resolve('./runtime/routing'))}).${n}`),
         `  }`,
         `}`,
@@ -135,16 +149,39 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // does by path (its 404s, payloads, prerendering, route rules) sees the page. Once every module has added its own
     // pages (pages:extend), whatever their order in `modules`.
     if (prefixed.length) {
+      // A page's path in a language, as @nuxtjs/i18n's `customRoutes: 'meta'` gives it:
+      // definePageMeta({ i18n: { paths: { de: '/ueber-uns/[slug]' } } }), in Nuxt's file syntax or vue-router's.
+      nuxt.options.experimental.extraPageMetaExtractionKeys = [...nuxt.options.experimental.extraPageMetaExtractionKeys ?? [], 'i18n']
+      const own = (page: NuxtPage, code: string) => {
+        const path = (page.meta?.i18n as { paths?: Record<string, string> } | undefined)?.paths?.[code]
+        return path?.replace(/\[\[(\w+)\]\]/g, ':$1?').replace(/\[\.\.\.(\w+)\]/g, ':$1(.*)*').replace(/\[(\w+)\]/g, ':$1()') ?? page.path
+      }
       nuxt.hook('pages:resolved', (pages) => {
+        // The pages whose path differs per language, with their parents' paths, for pathIn (detect.ts): static ones
+        // first, as the router ranks them.
+        translated.length = 0
+        const full = (parent: string, path: string) => path.startsWith('/') ? path : `${parent.replace(/\/$/, '')}/${path}`
+        const collect = (page: NuxtPage, parents: Record<string, string>) => {
+          const paths = Object.fromEntries(codes.map(c => [c, full(parents[c] ?? '', own(page, c))]))
+          if (new Set(Object.values(paths)).size > 1)
+            translated.push(paths)
+          page.children?.forEach(c => collect(c, paths))
+        }
+        pages.forEach(p => collect(p, {}))
+        translated.sort((a, b) => a[defaultLocale]!.split(':').length - b[defaultLocale]!.split(':').length || b[defaultLocale]!.length - a[defaultLocale]!.length)
+
         const prefix = (code: string, path: string) => `/${code}${path === '/' ? '' : path}`
-        const localize = (page: NuxtPage, code: string, add: boolean, suffix: string, top: boolean): NuxtPage => ({
-          ...page,
-          name: page.name && `${page.name}___${code}${suffix}`,
-          path: add && (top || page.path.startsWith('/')) ? prefix(code, page.path) : page.path,
-          alias: add && page.alias ? [page.alias].flat().map(a => prefix(code, a)) : page.alias,
-          meta: page.meta && { ...page.meta },
-          children: page.children?.map(c => localize(c, code, add, suffix, false)),
-        })
+        const localize = (page: NuxtPage, code: string, add: boolean, suffix: string, top: boolean): NuxtPage => {
+          const path = own(page, code)
+          return {
+            ...page,
+            name: page.name && `${page.name}___${code}${suffix}`,
+            path: add && (top || path.startsWith('/')) ? prefix(code, path) : path,
+            alias: add && page.alias ? [page.alias].flat().map(a => prefix(code, a)) : page.alias,
+            meta: page.meta && { ...page.meta },
+            children: page.children?.map(c => localize(c, code, add, suffix, false)),
+          }
+        }
         const all: NuxtPage[] = []
         for (const code of codes) {
           all.push(...pages.map(p => localize(p, code, prefixed.includes(code), '', true)))
@@ -157,7 +194,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       nuxt.hook('prerender:routes', ({ routes }) => {
         for (const route of [...routes]) {
           if (route.startsWith('/') && !prefixed.some(c => route === `/${c}` || route.startsWith(`/${c}/`)))
-            prefixed.forEach(c => routes.add(`/${c}${route === '/' ? '' : route}`))
+            prefixed.forEach(c => routes.add(pathIn(route, c, { locales, defaultLocale, strategy, detect, pages: translated })))
         }
       })
       // With every page prefixed nuxi generate never asks for /: it's the page that sends visitors to theirs.
@@ -230,8 +267,9 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           return `\0${id}`
       },
       load(id, loadOptions) {
+        // The browser's build has the words written in (specialize.ts): its registrations are empty.
         if (id.startsWith('\0virtual:wordbake/'))
-          return registrations.get(id.slice(1)) ?? ''
+          return !loadOptions?.ssr && !serve ? '' : registrations.get(id.slice(1)) ?? ''
         if (id === '\0virtual:wordbake-data') {
           // A browser bundle is written once per language (specialize.ts): its language's data, and no other's.
           if (!loadOptions?.ssr && !serve)
@@ -243,7 +281,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         if (catalogFiles.includes(id))
           cached = null
       },
-      transform(code, id, transformOptions) {
+      transform(code, id) {
         if (!inProject(id))
           return
         if (serve)
@@ -252,14 +290,15 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           warned.add(id)
           this.warn(`${relative(root, id)}: t() with a key that isn't a string literal shows that key untranslated in production`)
         }
-        const register = !!transformOptions?.ssr || serve
-        const done = transform(code, id, catalogs(), register)
+        // The registration's import goes into every build, the browser's too (where it loads empty): @vitejs/plugin-vue
+        // names a component's scoped styles by a hash of its source, which has to be the same for the server's HTML
+        // and the browser's CSS.
+        const done = transform(code, id, catalogs(), true)
         if (!done)
           return
         for (const [msg, texts] of Object.entries(done.messages))
           messages.set(msg, texts)
-        if (register)
-          registrations.set(registrationId(id, done.messages), registration(done.messages))
+        registrations.set(registrationId(id, done.messages), registration(done.messages))
         if (serve && options.autoExtract && done.missing.length)
           addKeys(done.missing)
         return { code: done.code, map: done.map }
@@ -343,7 +382,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       nitro.virtual = {
         ...nitro.virtual,
         '#wordbake/server': () => {
-          const head = [...shared, `export const fallbacks = ${JSON.stringify(fallbacks)}`]
+          const head = [...shared(), `export const fallbacks = ${JSON.stringify(fallbacks)}`]
           // Dev's bundle isn't written per language, and its catalogs change as you work: read them as they do.
           if (nuxt.options.dev) {
             return [

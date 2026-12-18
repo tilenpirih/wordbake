@@ -204,6 +204,19 @@ where the language goes:
 | `prefix_and_default` | `/about` and `/en/about` | `/de/about` |
 | `no_prefix` | `/about` | `/about`, by a cookie and the browser's languages |
 
+**A path per language.** A page can have its own path in a language, as with @nuxtjs/i18n's `customRoutes: 'meta'`:
+
+```ts
+// app/pages/about.vue, <script setup>
+definePageMeta({ i18n: { paths: { de: '/ueber-uns', sl: '/o-nas' } } })
+```
+
+That's `/de/ueber-uns` and `/sl/o-nas`, and `/about` in a language it doesn't name (the file's path). Params are written
+as in file names (`/blog/[slug]`) or as vue-router writes them (`/blog/:slug`), the same ones in every language. Links
+(`localePath('/about')`, `<nuxt-link-locale to="/about">`), the language switch, hreflang, redirects and prerendering
+all use each language's path. Nuxt reads it when the app is built, so it has to be written out (no variables), and a
+route rule is for one path: give such a page's rule for each language's path.
+
 Link to a page in the page's language with `<nuxt-link-locale>` or `useLocalePath()`, and to this page in another
 language with `<switch-locale-path-link>` or `useSwitchLocalePath()`:
 
@@ -461,7 +474,9 @@ benchmark's app, 190 KB that every language shares, and a 9 KB copy of the entry
 
 **Every page has a route per language** (`/de/about`, named `about___de`), added when Nuxt reads the pages, so
 everything Nuxt does by path (its 404s, payloads, prerendering, route rules) sees each language's pages. A route rule
-for `/about` applies to `/de/about` too, and what's prerendered is prerendered in every language.
+for `/about` applies to `/de/about` too, and what's prerendered is prerendered in every language. A page with a path per
+language (`i18n.paths`) gets that path in its route, and a list of those pages goes to the app and the server, so
+that a URL can be put into another language without the router.
 
 **When a page is rendered**, the server points its `<script>` and `modulepreload` tags at the folder of the page's
 language. A Slovenian page loads `/_nuxt/sl/entry.js`, which imports the shared chunk and `/_nuxt/sl/index.js`, and
@@ -486,9 +501,10 @@ message compiler, no catalog to fetch and no lookup.
   Server code (`server/`) is the exception: its `t()` looks keys up when called, so a variable works there.
 - **A language switch loads the page.** The page's scripts are in its language; another language is another set of
   scripts. Within a language, navigation is client-side as always.
-- **A page's path is the same in every language.** `/de/about`, not `/de/ueber-uns`: @nuxtjs/i18n's `customRoutes`
-  and `useSetI18nParams` (there, and a no-op) aren't. Nor is a domain per language (`differentDomains`): with
-  `no_prefix`, a server middleware can set `event.context.locale` by the domain.
+- **A page's params are the same in every language.** Its path can differ (`i18n.paths`), but a slug per language
+  (`/blog/hello`, `/de/blog/hallo`) can't: `useSetI18nParams` is there, and a no-op. Paths come from page meta only,
+  not from nuxt.config (`customRoutes: 'config'`) or `defineI18nRoute`. Nor is there a domain per language
+  (`differentDomains`): with `no_prefix`, a server middleware can set `event.context.locale` by the domain.
 - **With `prefix`, only `/` is sent to a language.** Another path without a prefix is a 404.
 - **Pages written ahead of time with `no_prefix` are in the default language** (see
   [Rendering modes](#rendering-modes)).
@@ -529,7 +545,8 @@ own language's words anyway).
 | `setLocale(code)`, `locale.value = code` | the same, and it loads the page in that language |
 | `i18n:beforeLocaleSwitch` | the same; `i18n:localeSwitched` isn't (the page loads anew) |
 | `useTranslation(event)` on the server | the same, or just `t()` |
-| `customRoutes`, `differentDomains`, `defineI18nLocale` | not there (see [Limitations](#limitations)) |
+| `definePageMeta({ i18n: { paths } })` (`customRoutes: 'meta'`) | the same |
+| `customRoutes: 'config'`, `defineI18nRoute`, `differentDomains`, `defineI18nLocale` | not there (see [Limitations](#limitations)) |
 
 ## License
 

@@ -2,14 +2,14 @@ import type { ComputedRef } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw, RouteLocationResolved } from 'vue-router'
 import { computed } from 'vue'
 import { useCookie, useRequestHeaders, useRequestURL, useRoute, useRouter, useRuntimeConfig } from '#app'
-import { baseUrl, defaultLocale, detect, locales, strategy } from '#build/wordbake.options.mjs'
+import { baseUrl, defaultLocale, detect, locales, pages, strategy } from '#build/wordbake.options.mjs'
 import { detectLocale, pathIn } from './detect'
 import { currentLocale } from './index'
 
 // @nuxtjs/i18n's routing composables. Every page has a route per language (module.ts): `about___de` at /de/about.
 // A link to another language's page loads that page anew (plugin.ts): its scripts are in its language.
 
-const routing = { locales, defaultLocale, strategy, detect }
+const routing = { locales, defaultLocale, strategy, detect, pages }
 const join = (base: string, path: string) => base.replace(/\/$/, '') + path
 
 /** A route's name without its language: `about___de` → `about`. */
@@ -18,8 +18,7 @@ function baseName(name: unknown): string | undefined {
 }
 
 /** The path of `to` in `locale` (the page's by default). A string without a leading slash is a route's name. */
-function localePath(to: RouteLocationRaw, locale = currentLocale()): string {
-  const router = useRouter()
+function localePath(to: RouteLocationRaw, locale = currentLocale(), router = useRouter()): string {
   const target = typeof to === 'string' && !to.startsWith('/') ? { name: to } : to
   if (typeof target === 'object' && 'name' in target && target.name != null && strategy !== 'no_prefix') {
     const name = `${baseName(target.name)}___${locale}`
@@ -29,14 +28,28 @@ function localePath(to: RouteLocationRaw, locale = currentLocale()): string {
 }
 
 /** The page being shown, in `locale`. */
-function switchLocalePath(locale: string): string {
-  return pathIn(useRoute().fullPath, locale, routing)
+function switchLocalePath(locale: string, route = useRoute()): string {
+  return pathIn(route.fullPath, locale, routing)
 }
 
-export const useLocalePath = () => localePath
-export const useLocaleRoute = () => (to: RouteLocationRaw, locale?: string): RouteLocationResolved => useRouter().resolve(localePath(to, locale))
-export const useSwitchLocalePath = () => switchLocalePath
-export const useRouteBaseName = () => (route: RouteLocationNormalizedLoaded | string = useRoute()) => baseName(typeof route === 'string' ? route : route.name)
+// The composables take the router and the route when they're called, in setup, so what they return also works where
+// there's no Nuxt app to ask: in a useHead() getter, which the server reads after the page has rendered.
+export function useLocalePath() {
+  const router = useRouter()
+  return (to: RouteLocationRaw, locale?: string): string => localePath(to, locale, router)
+}
+export function useLocaleRoute() {
+  const router = useRouter()
+  return (to: RouteLocationRaw, locale?: string): RouteLocationResolved => router.resolve(localePath(to, locale, router))
+}
+export function useSwitchLocalePath() {
+  const route = useRoute()
+  return (locale: string): string => switchLocalePath(locale, route)
+}
+export function useRouteBaseName() {
+  const current = useRoute()
+  return (route: RouteLocationNormalizedLoaded | string = current) => baseName(typeof route === 'string' ? route : route.name)
+}
 export const $localePath = localePath
 export const $switchLocalePath = switchLocalePath
 export const $getRouteBaseName = (route: RouteLocationNormalizedLoaded | string = useRoute()) => baseName(typeof route === 'string' ? route : route.name)

@@ -1,6 +1,6 @@
 import type { NitroApp } from 'nitropack/types'
 import { defineNitroPlugin, useEvent, useRuntimeConfig } from '#imports'
-import { defaultLocale, detect, locales, localized, strategy } from '#wordbake/server'
+import { defaultLocale, detect, locales, localized, pages, strategy } from '#wordbake/server'
 import { detectLocale, localeFromPath, pathIn, prefixOf, redirectTarget, requestLocale } from '../detect'
 import { requestPath, vary } from './utils'
 
@@ -10,7 +10,7 @@ import { requestPath, vary } from './utils'
 // A page written ahead of time (prerendered, or an SPA's shell on a static host) has nobody to choose for its visitor:
 // it gets a small inline script that does in the browser what the server does (detect.ts, run from its source).
 
-const routing = { locales, defaultLocale, strategy, detect }
+const routing = { locales, defaultLocale, strategy, detect, pages }
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 // Typed by hand: in a pnpm project Nuxt's #imports types for Nitro point at a path TypeScript can't resolve.
@@ -63,7 +63,8 @@ export default defineNitroPlugin((nitroApp: NitroApp) => {
       })
       const names = [...files].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
       const write = `const tags = ${json(tags.join(''))}; document.write(locale === o.defaultLocale ? tags : tags.replace(new RegExp(${json(`(["'])${escaped}(${names})\\1`)}, 'g'), '$1' + ${json(prefix)} + locale + '/$2$1'))`
-      html.head = [head.replace('<!--wordbake-->', boot(app.baseURL, write))]
+      // A function, not a string: in a replacement string `$&`, `$'` and $` are patterns, and the script's source has them.
+      html.head = [head.replace('<!--wordbake-->', () => boot(app.baseURL, write))]
       return
     }
     // A prerendered page where a visitor may be sent to their language: the browser decides it, as the server would.

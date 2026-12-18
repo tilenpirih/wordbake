@@ -2,7 +2,7 @@ import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 import { formats } from 'virtual:wordbake-data'
 import { computed, readonly, ref } from 'vue'
 import { reloadNuxtApp, tryUseNuxtApp, useNuxtApp, useRouter } from '#app'
-import { defaultLocale, detect, locales, strategy } from '#build/wordbake.options.mjs'
+import { defaultLocale, detect, locales, pages, strategy } from '#build/wordbake.options.mjs'
 import { detectLocale, pathIn } from './detect'
 import { formatCall } from './format'
 
@@ -17,7 +17,7 @@ const SPECIALIZED = import.meta.client && !import.meta.dev
 const registry: Record<string, string[]> = {}
 const codes = locales.map(l => l.code)
 const browserLocale = ref(defaultLocale)
-const routing = { locales, defaultLocale, strategy, detect }
+const routing = { locales, defaultLocale, strategy, detect, pages }
 
 export function __register(entries: Record<string, string[]>) {
   Object.assign(registry, entries)

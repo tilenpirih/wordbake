@@ -1,5 +1,10 @@
 <script setup lang="ts">
-useHead({ title: () => t('How it works') })
+// Its path in Slovenian and German (English keeps the file's): /sl/kako-deluje, /de/so-funktionierts. Params as in
+// file names or as vue-router writes them: '/clanki/[slug]', '/clanki/:slug'.
+definePageMeta({ i18n: { paths: { sl: '/kako-deluje', de: '/so-funktionierts' } } })
+const localePath = useLocalePath()
+// A getter the server reads after the page has rendered: localePath needs no Nuxt app by then.
+useHead({ title: () => t('How it works'), link: [{ rel: 'help', href: () => localePath('/') }] })
 </script>
 
 <template>

@@ -66,6 +66,15 @@ const e = t('E')
 .a::after { content: "t('no')" }
 </style>
 `), ['A', 'B', 'C', 'D', 'E'])
+  // A {{ or <!-- in the script isn't the template's: the template's code after it is still found.
+  assert.deepEqual(found(`<script setup>
+const x = \`\${{ a: t('A') }[k]}\`
+const c = '<!--'
+</script>
+<template>
+  <b :title="t('B')" /> <!-- {{ t('no') }} --> {{ t('C') }}
+</template>
+`), ['A', 'B', 'C'])
   // pug has no {{ }}: all of it is code.
   assert.deepEqual(found(`<template lang="pug">\np= t('A')\n</template>\n`), ['A'])
   // Written as text in a template, it stays text: nothing to replace, nothing to break.
@@ -230,6 +239,31 @@ it('knows a page\'s language from its URL, and the same page in another language
   assert.equal(pathIn('/', 'sl', o), '/sl')
   assert.equal(pathIn('/sl/about', 'en', routing('prefix')), '/en/about')
   assert.equal(pathIn('/about', 'en', routing('prefix_and_default')), '/en/about')
+})
+
+it('gives a page with a path per language that language\'s path, with its params', () => {
+  // As module.ts writes them: static pages first.
+  const pages = [
+    { 'en': '/activities/new', 'sl': '/aktivnosti/nova', 'pt-br': '/atividades/nova' },
+    { 'en': '/activities', 'sl': '/aktivnosti', 'pt-br': '/atividades' },
+    { 'en': '/activities/:slug()', 'sl': '/aktivnosti/:slug()', 'pt-br': '/atividades/:slug()' },
+    { 'en': '/docs/:path(.*)*', 'sl': '/navodila/:path(.*)*', 'pt-br': '/docs/:path(.*)*' },
+    { 'en': '/archive/:year?', 'sl': '/arhiv/:year?', 'pt-br': '/arquivo/:year?' },
+  ]
+  const o = { ...routing('prefix_except_default'), pages }
+  assert.equal(pathIn('/activities/rafting?date=1#top', 'sl', o), '/sl/aktivnosti/rafting?date=1#top')
+  assert.equal(pathIn('/sl/aktivnosti/rafting', 'en', o), '/activities/rafting')
+  assert.equal(pathIn('/sl/aktivnosti/rafting', 'pt-br', o), '/pt-br/atividades/rafting')
+  assert.equal(pathIn('/sl/aktivnosti/', 'en', o), '/activities', 'a trailing slash')
+  assert.equal(pathIn('/activities/new', 'sl', o), '/sl/aktivnosti/nova', 'a static page before a dynamic one')
+  assert.equal(pathIn('/docs/a/b', 'sl', o), '/sl/navodila/a/b')
+  assert.equal(pathIn('/sl/navodila', 'en', o), '/docs', 'an empty catch-all')
+  assert.equal(pathIn('/archive/2025', 'sl', o), '/sl/arhiv/2025')
+  assert.equal(pathIn('/sl/arhiv', 'en', o), '/archive', 'an optional param left out')
+  assert.equal(pathIn('/about', 'sl', o), '/sl/about', 'a page with one path')
+  assert.equal(pathIn('/sl/activities', 'en', o), '/activities', 'another language\'s path: only the prefix changes')
+  assert.equal(pathIn('/activities.json', 'sl', o), '/sl/activities.json', 'a literal dot is a dot')
+  assert.equal(pathIn('/en/activities/x', 'sl', { ...routing('prefix'), pages }), '/sl/aktivnosti/x')
 })
 
 it('sends a visitor to their language as @nuxtjs/i18n does: on / once, every path, or always with prefix', () => {

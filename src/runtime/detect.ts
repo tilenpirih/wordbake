@@ -7,6 +7,8 @@ export interface Routing {
   defaultLocale: string
   strategy: 'no_prefix' | 'prefix_except_default' | 'prefix' | 'prefix_and_default'
   detect: { browser: boolean, cookieKey: string, redirectOn: 'root' | 'all' | 'no prefix', alwaysRedirect: boolean, fallbackLocale?: string }
+  /** The pages whose path differs per language (definePageMeta `i18n.paths`): per language, its path without the prefix. */
+  pages?: Record<string, string>[]
 }
 
 export interface Found {
@@ -76,7 +78,10 @@ export function localeFromPath(path: string, o: Routing): string | undefined {
   return o.strategy === 'prefix' ? undefined : o.defaultLocale
 }
 
-/** `path` in `code`'s URL: `/de/about?x` → `/sl/about?x`, or `/about?x` for a default language without a prefix. */
+/**
+ * `path` in `code`'s URL: `/de/about?x` → `/sl/about?x`, or `/about?x` for a default language without a prefix. A page
+ * with a path per language gets that language's: `/de/ueber-uns/:slug` → `/sl/o-nas/:slug`, with the same params.
+ */
 export function pathIn(path: string, code: string, o: Routing): string {
   if (o.strategy === 'no_prefix')
     return path
@@ -84,7 +89,28 @@ export function pathIn(path: string, code: string, o: Routing): string {
   const [pathname, rest] = at < 0 ? [path, ''] : [path.slice(0, at), path.slice(at)]
   const seg = pathname.split('/')[1] ?? ''
   const has = o.locales.some(l => l.code === seg) && (o.strategy !== 'prefix_except_default' || seg !== o.defaultLocale)
-  const page = has ? pathname.slice(seg.length + 1) || '/' : pathname || '/'
+  let page = has ? pathname.slice(seg.length + 1) || '/' : pathname || '/'
+  // A route's path as vue-router writes it (`/blog/:slug()`, `:rest(.*)*`, `:id?`): each param, and the rest literal.
+  const param = /(\/?):(\w+)(\([^)]*\))?([?*+])?|[.*+?^${}()|[\]\\]/g
+  for (const paths of o.pages ?? []) {
+    const from = paths[has ? seg : o.defaultLocale]
+    const to = paths[code]
+    if (!from || !to)
+      continue
+    const names: string[] = []
+    const re = new RegExp(`^${from.replace(param, (m, slash, name, regex, mod) => {
+      if (!name)
+        return `\\${m}`
+      names.push(name)
+      const value = mod === '*' || mod === '+' || regex?.includes('.*') ? '(.*)' : '([^/]+)'
+      return mod === '?' || mod === '*' ? `(?:${slash && '\\/'}${value})?` : (slash && '\\/') + value
+    })}\\/?$`)
+    const found = re.exec(page)
+    if (found) {
+      page = to.replace(param, (m, slash, name) => name ? (found[names.indexOf(name) + 1] ? slash + found[names.indexOf(name) + 1] : '') : m) || '/'
+      break
+    }
+  }
   const add = o.strategy !== 'prefix_except_default' || code !== o.defaultLocale
   return (add ? `/${code}${page === '/' ? '' : page}` : page) + rest
 }

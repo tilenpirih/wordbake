@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.3
+
+### Added
+
+- A page can have its own path in each language, as with @nuxtjs/i18n's `customRoutes: 'meta'`:
+  `definePageMeta({ i18n: { paths: { de: '/ueber-uns', sl: '/o-nas' } } })`. Links, the language switch, hreflang,
+  redirects and prerendering use each language's path.
+
+### Fixed
+
+- A component's scoped styles (`<style scoped>`) didn't apply to the page the server rendered when the component had
+  words and the app doesn't inline its styles (`features.inlineStyles: false`): @vitejs/plugin-vue names scoped styles
+  by a hash of the component's source, and wordbake gave the server's build a line the browser's didn't have. The
+  server's HTML had one `data-v-` id, the browser's CSS another. Both builds get the same source now.
+- A `{{` in a component's `<script>` (an object in a template string, `` `${{ low: t('Low') }[level]}` ``) hid the
+  template's `t()` calls up to its first `}}`: they weren't built in, so the page showed their keys, and
+  `wordbake extract` removed them from the catalogs. A `<!--` in a script string did the same to a template comment.
+- `useLocalePath()`'s function failed the page with `NUXT_E1001` in a `useHead()` getter (structured data, a link
+  built in a computed): the server reads those after the page has rendered, where it asked for the router. The
+  composables (`useLocalePath`, `useLocaleRoute`, `useSwitchLocalePath`, `useRouteBaseName`) now take the router and the
+  route when they're called, as @nuxtjs/i18n's do.
+- An error page (a 404, a page's `showError`) in a language other than the default loaded the default language's
+  scripts: Nuxt renders it with a request of its own, to `/__nuxt_error`, whose path has no language. The browser then
+  logged "the page says de, its scripts are in en" and a hydration mismatch. Its language and scripts are the page's
+  now, and the error render is never redirected.
+- `useNuxtApp().$i18n` and `$i18n` in templates were `unknown` to TypeScript; they're `useI18n()`'s type now.
+
 ## 0.2.2
 
 ### Fixed
